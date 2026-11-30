@@ -45,6 +45,10 @@ export default function AddWordPage() {
     if (!result.ok) {
       if (result.reason === 'too_large' || result.reason === 'bad_request') {
         setError('입력이 너무 길어요')
+      } else if (result.reason === 'rate_limited') {
+        setError('잠시 후 다시 시도해 주세요')
+      } else if (result.reason === 'quota_exceeded') {
+        setError(lang === 'en' ? 'Daily AI limit reached' : '오늘 AI 생성 한도에 도달했어요')
       } else if (result.reason !== 'no_session' && result.reason !== 'unauthorized') {
         setError(t.alert.aiFailed)
       }

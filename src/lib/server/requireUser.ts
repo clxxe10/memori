@@ -1,4 +1,5 @@
-import { createClient, type User } from '@supabase/supabase-js'
+import type { User } from '@supabase/supabase-js'
+import { getAdminClient } from '@/lib/server/adminClient'
 
 export type RequireUserResult =
   | { user: User; response: null }
@@ -18,27 +19,21 @@ export async function requireUser(request: Request): Promise<RequireUserResult> 
     }
   }
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!url || !serviceKey) {
-    console.error('requireUser: missing Supabase env')
+  try {
+    const adminClient = getAdminClient()
+    const { data: { user }, error } = await adminClient.auth.getUser(token)
+    if (!user || error) {
+      return {
+        user: null,
+        response: Response.json({ error: 'Unauthorized' }, { status: 401 }),
+      }
+    }
+    return { user, response: null }
+  } catch (e) {
+    console.error('requireUser:', e instanceof Error ? e.message : e)
     return {
       user: null,
       response: Response.json({ error: 'Server error' }, { status: 500 }),
     }
   }
-
-  const adminClient = createClient(url, serviceKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  })
-
-  const { data: { user }, error } = await adminClient.auth.getUser(token)
-  if (!user || error) {
-    return {
-      user: null,
-      response: Response.json({ error: 'Unauthorized' }, { status: 401 }),
-    }
-  }
-
-  return { user, response: null }
 }

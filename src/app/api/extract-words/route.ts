@@ -1,4 +1,5 @@
 import { requireUser } from '@/lib/server/requireUser'
+import { gatePhotoExtract, quotaDenialResponse } from '@/lib/server/aiQuota'
 
 export const maxDuration = 60
 
@@ -8,6 +9,9 @@ const ALLOWED_MEDIA = new Set(['image/jpeg', 'image/png', 'image/webp'])
 export async function POST(request: Request) {
   const auth = await requireUser(request)
   if (auth.response) return auth.response
+  const userId = auth.user.id
+
+  let gateRefund: (() => Promise<void>) | null = null
 
   try {
     let payload: unknown
@@ -23,7 +27,6 @@ export async function POST(request: Request) {
       return Response.json({ error: 'Image required' }, { status: 400 })
     }
 
-    // Strip accidental data-URL prefix
     const base64 = image.includes(',') ? image.slice(image.indexOf(',') + 1) : image
     if (base64.length > MAX_BASE64_CHARS) {
       return Response.json({ error: 'Image too large' }, { status: 413 })
@@ -42,6 +45,10 @@ export async function POST(request: Request) {
       console.error('extract-words: ANTHROPIC_API_KEY missing')
       return Response.json({ error: 'Server error' }, { status: 500 })
     }
+
+    const gate = await gatePhotoExtract(userId)
+    if (!gate.ok) return quotaDenialResponse(gate)
+    gateRefund = gate.refund
 
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -78,18 +85,31 @@ export async function POST(request: Request) {
 
     if (!response.ok) {
       console.error('extract-words: Anthropic status', response.status)
+      await gate.refund()
       return Response.json({ error: 'AI request failed' }, { status: 500 })
     }
 
     const data = await response.json()
     const text = data.content?.[0]?.text
     if (typeof text !== 'string') {
+      await gate.refund()
       return Response.json({ error: 'AI response invalid' }, { status: 500 })
     }
     const clean = text.replace(/```json|```/g, '').trim()
-    const words = JSON.parse(clean)
+    let words: unknown
+    try {
+      words = JSON.parse(clean)
+    } catch {
+      await gate.refund()
+      return Response.json({ error: 'AI response invalid' }, { status: 500 })
+    }
+    if (!Array.isArray(words)) {
+      await gate.refund()
+      return Response.json({ error: 'AI response invalid' }, { status: 500 })
+    }
     return Response.json({ words })
   } catch (e: unknown) {
+    if (gateRefund) await gateRefund()
     console.error('extract-words 오류:', e instanceof Error ? e.message : e)
     return Response.json({ error: 'Request failed' }, { status: 500 })
   }

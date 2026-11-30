@@ -1,4 +1,5 @@
 import { requireUser } from '@/lib/server/requireUser'
+import { gateWordInfo, quotaDenialResponse } from '@/lib/server/aiQuota'
 
 export const maxDuration = 30
 
@@ -8,6 +9,9 @@ const MAX_MEANING = 200
 export async function POST(request: Request) {
   const auth = await requireUser(request)
   if (auth.response) return auth.response
+  const userId = auth.user.id
+
+  let gateRefund: (() => Promise<void>) | null = null
 
   try {
     let payload: unknown
@@ -32,7 +36,6 @@ export async function POST(request: Request) {
         return Response.json({ error: 'Invalid meaning' }, { status: 400 })
       }
       const trimmed = body.meaning.trim()
-      // empty meaning is treated as omitted (client often sends "")
       if (trimmed) {
         if (trimmed.length > MAX_MEANING) {
           return Response.json({ error: 'Meaning too long' }, { status: 400 })
@@ -46,6 +49,10 @@ export async function POST(request: Request) {
       console.error('generate-word-info: ANTHROPIC_API_KEY missing')
       return Response.json({ error: 'Server error' }, { status: 500 })
     }
+
+    const gate = await gateWordInfo(userId)
+    if (!gate.ok) return quotaDenialResponse(gate)
+    gateRefund = gate.refund
 
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -72,6 +79,7 @@ export async function POST(request: Request) {
 
     if (!response.ok) {
       console.error('generate-word-info: Anthropic status', response.status)
+      await gate.refund()
       return Response.json({ error: 'AI request failed' }, { status: 500 })
     }
 
@@ -80,11 +88,19 @@ export async function POST(request: Request) {
     const clean = text.replace(/```json|```/g, '').trim()
     const jsonMatch = clean.match(/\{[\s\S]*\}/)
     if (!jsonMatch) {
+      await gate.refund()
       return Response.json({ error: 'AI response invalid' }, { status: 500 })
     }
-    const result = JSON.parse(jsonMatch[0])
+    let result: unknown
+    try {
+      result = JSON.parse(jsonMatch[0])
+    } catch {
+      await gate.refund()
+      return Response.json({ error: 'AI response invalid' }, { status: 500 })
+    }
     return Response.json(result)
   } catch (e: unknown) {
+    if (gateRefund) await gateRefund()
     console.error('generate-word-info 오류:', e instanceof Error ? e.message : e)
     return Response.json({ error: 'Request failed' }, { status: 500 })
   }

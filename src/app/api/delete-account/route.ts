@@ -81,6 +81,14 @@ export async function DELETE(request: Request) {
     const res = fail('user_daily_study', error)
     if (res) return res
   }
+  {
+    // Also covered by ON DELETE CASCADE from auth.users; explicit wipe for clarity
+    const { error } = await adminClient.from('ai_usage').delete().eq('user_id', uid)
+    if (error && !/does not exist|Could not find/i.test(error.message || '')) {
+      const res = fail('ai_usage', error)
+      if (res) return res
+    }
+  }
 
   // 3) Avatar storage — path rule: `${user.id}/avatar.${ext}`
   {

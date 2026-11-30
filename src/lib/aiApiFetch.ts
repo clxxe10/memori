@@ -5,42 +5,64 @@ const LOGIN_MSG = '로그인하고 사용할 수 있어요'
 
 export type AiFetchResult =
   | { ok: true; response: Response }
-  | { ok: false; reason: 'no_session' | 'unauthorized' | 'too_large' | 'bad_request' | 'failed' }
+  | {
+      ok: false
+      reason:
+        | 'no_session'
+        | 'unauthorized'
+        | 'too_large'
+        | 'bad_request'
+        | 'rate_limited'
+        | 'quota_exceeded'
+        | 'failed'
+      code?: 'rate_limited' | 'quota_exceeded'
+      remaining?: number
+      resetAt?: string
+    }
+
+async function getAccessToken(): Promise<string | null> {
+  const supabase = createClient()
+  let { data: { session } } = await supabase.auth.getSession()
+  if (!session?.access_token) return null
+  return session.access_token
+}
+
+async function refreshAccessToken(): Promise<string | null> {
+  const supabase = createClient()
+  const { data } = await supabase.auth.refreshSession()
+  return data.session?.access_token ?? null
+}
 
 /**
- * Authenticated POST to AI routes. Prompts login if no session;
- * refreshes once on 401; maps 413/400 to caller-friendly reasons.
+ * Authenticated fetch for AI / usage routes.
  */
 export async function fetchAiApi(
   path: string,
-  body: Record<string, unknown>,
+  body?: Record<string, unknown>,
+  method: 'GET' | 'POST' = body ? 'POST' : 'GET',
 ): Promise<AiFetchResult> {
-  const supabase = createClient()
-  let { data: { session } } = await supabase.auth.getSession()
+  let token = await getAccessToken()
 
-  if (!session?.access_token) {
+  if (!token) {
     await showAlert(LOGIN_MSG)
     return { ok: false, reason: 'no_session' }
   }
 
-  const post = (token: string) =>
+  const doFetch = (accessToken: string) =>
     fetch(path, {
-      method: 'POST',
+      method,
       headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+        Authorization: `Bearer ${accessToken}`,
       },
-      body: JSON.stringify(body),
+      body: body ? JSON.stringify(body) : undefined,
     })
 
-  let response = await post(session.access_token)
+  let response = await doFetch(token)
 
   if (response.status === 401) {
-    const { data } = await supabase.auth.refreshSession()
-    const next = data.session?.access_token
-    if (next) {
-      response = await post(next)
-    }
+    const next = await refreshAccessToken()
+    if (next) response = await doFetch(next)
   }
 
   if (response.status === 401) {
@@ -54,6 +76,31 @@ export async function fetchAiApi(
 
   if (response.status === 400) {
     return { ok: false, reason: 'bad_request' }
+  }
+
+  if (response.status === 429) {
+    let code: 'rate_limited' | 'quota_exceeded' = 'quota_exceeded'
+    let remaining = 0
+    let resetAt: string | undefined
+    try {
+      const data = await response.clone().json() as {
+        code?: string
+        remaining?: number
+        resetAt?: string
+      }
+      if (data.code === 'rate_limited') code = 'rate_limited'
+      if (typeof data.remaining === 'number') remaining = data.remaining
+      if (typeof data.resetAt === 'string') resetAt = data.resetAt
+    } catch {
+      /* ignore */
+    }
+    return {
+      ok: false,
+      reason: code,
+      code,
+      remaining,
+      resetAt,
+    }
   }
 
   if (!response.ok) {

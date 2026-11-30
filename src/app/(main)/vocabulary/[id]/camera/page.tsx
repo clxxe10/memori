@@ -9,7 +9,7 @@ import { detectLanguage } from '@/lib/detectLanguage'
 import { showToast } from '@/components/ui/Toast'
 import { showAlert } from '@/components/ui/AlertHost'
 import { fetchAiApi } from '@/lib/aiApiFetch'
-import { addExtractBonus, canUsePhotoExtract, incrementExtractCount } from '@/lib/premium'
+import { canUsePhotoExtract, claimPhotoExtractBonus } from '@/lib/premium'
 import { CONTENT_MAX_WIDTH, usePagePadding } from '@/lib/responsive'
 import { useTranslation } from '@/lib/i18n'
 import { invalidateTabCache } from '@/lib/tabCache'
@@ -57,9 +57,15 @@ export default function CameraPage() {
     try {
       const result = await showRewardAd(ADMOB_REWARD_PHOTO_EXTRACT)
       if (result === 'rewarded') {
-        addExtractBonus()
-        setShowPhotoGate(false)
-        showToast(t.study.adComplete)
+        const bonus = await claimPhotoExtractBonus()
+        if (bonus.ok) {
+          setShowPhotoGate(false)
+          showToast(t.study.adComplete)
+        } else if (bonus.reason === 'quota_exceeded') {
+          await showAlert('오늘 광고 보너스를 모두 사용했어요')
+        } else if (bonus.reason !== 'no_session' && bonus.reason !== 'unauthorized') {
+          await showAlert(t.alert.aiFailed)
+        }
       } else if (result === 'dismissed') {
         await showAlert(t.study.adWatchToUnlock)
       } else {
@@ -146,11 +152,13 @@ export default function CameraPage() {
   }
 
   const handleAnalyzeClick = async () => {
-    const { canUse, needAd } = await canUsePhotoExtract()
+    const { canUse, needAd, isPremiumUser } = await canUsePhotoExtract()
     if (canUse) {
       handleAnalyze()
     } else if (needAd) {
       setShowPhotoGate(true)
+    } else if (isPremiumUser) {
+      showToast('오늘 사진 추출 한도에 도달했어요', 'error')
     }
   }
 
@@ -170,6 +178,16 @@ export default function CameraPage() {
       if (!result.ok) {
         if (result.reason === 'too_large' || result.reason === 'bad_request') {
           showToast('사진이 너무 커요', 'error')
+        } else if (result.reason === 'quota_exceeded') {
+          // Free users unlock via ad; premium has a hard daily cap
+          const gate = await canUsePhotoExtract()
+          if (gate.isPremiumUser) {
+            showToast('오늘 사진 추출 한도에 도달했어요', 'error')
+          } else {
+            setShowPhotoGate(true)
+          }
+        } else if (result.reason === 'rate_limited') {
+          showToast('잠시 후 다시 시도해 주세요', 'error')
         } else if (result.reason !== 'no_session' && result.reason !== 'unauthorized') {
           showToast(t.alert.aiFailed, 'error')
         }
@@ -215,7 +233,6 @@ export default function CameraPage() {
         }))
       )
       if (error) { await showAlert(t.alert.saveFailed); setIsSaving(false); return }
-      incrementExtractCount()
       if (selected.length > 0) {
         const detectedLang = detectLanguage(selected[0].word)
         await supabase
