@@ -5,11 +5,28 @@ import { Home, BookOpen, GraduationCap, Search, User } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from '@/lib/i18n'
 
+const HIDE_PREFIXES = [
+  '/study/flashcard',
+  '/study/quiz',
+  '/study/typing',
+  '/study/listening',
+  '/study/review',
+  '/study/blink',
+  '/study/speed',
+  '/study/pdf',
+  '/search/folder',
+  '/profile/premium',
+]
+
 export default function TabBar() {
   const { t } = useTranslation()
   const router = useRouter()
   const pathname = usePathname()
   const [isDesktop, setIsDesktop] = useState(false)
+
+  const shouldHide = HIDE_PREFIXES.some(path => pathname.startsWith(path))
+  const [hidden, setHidden] = useState(shouldHide)
+  const [animReady, setAnimReady] = useState(false)
 
   const TABS = [
     { path: '/home', icon: Home, label: t.tabs.home },
@@ -30,41 +47,48 @@ export default function TabBar() {
     return () => window.removeEventListener('resize', check)
   }, [])
 
+  useEffect(() => {
+    // Enable transitions after first paint so deep-link hide isn't animated in
+    const id = requestAnimationFrame(() => setAnimReady(true))
+    return () => cancelAnimationFrame(id)
+  }, [])
+
+  useEffect(() => {
+    setHidden(shouldHide)
+  }, [shouldHide])
+
   const isActive = (path: string) => pathname.startsWith(path)
 
-  const hideTabBar = [
-    '/study/flashcard',
-    '/study/quiz',
-    '/study/typing',
-    '/study/listening',
-    '/study/review',
-    '/study/blink',
-    '/study/speed',
-    '/study/pdf',
-    '/search/folder',
-    '/profile/premium',
-  ].some(path => pathname.startsWith(path))
-
-  if (hideTabBar) return null
+  const transition = animReady ? 'transform 0.2s ease, opacity 0.2s ease' : 'none'
 
   if (isDesktop) {
     return (
-      <aside id="tab-bar" style={{
-        position: 'fixed', top: '50%', left: '20px',
-        transform: 'translateY(-50%)',
-        width: '64px',
-        background: 'rgba(255,255,255,0.15)',
-        backdropFilter: 'blur(40px) saturate(180%)',
-        WebkitBackdropFilter: 'blur(40px) saturate(180%)',
-        border: '0.5px solid rgba(255,255,255,0.3)',
-        boxShadow: '0 8px 32px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.4)',
-        borderRadius: '32px',
-        display: 'flex', flexDirection: 'column',
-        alignItems: 'center', gap: '8px',
-        padding: '16px 8px',
-        zIndex: 'var(--z-tab)' as unknown as number,
-        fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
-      }} className="tab-bar-container">
+      <aside
+        id="tab-bar"
+        aria-hidden={hidden}
+        style={{
+          position: 'fixed', top: '50%', left: '20px',
+          transform: hidden
+            ? 'translateY(-50%) translateX(calc(-100% - 24px))'
+            : 'translateY(-50%)',
+          opacity: hidden ? 0 : 1,
+          pointerEvents: hidden ? 'none' : 'auto',
+          transition,
+          width: '64px',
+          background: 'rgba(255,255,255,0.15)',
+          backdropFilter: 'blur(40px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(40px) saturate(180%)',
+          border: '0.5px solid rgba(255,255,255,0.3)',
+          boxShadow: '0 8px 32px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.4)',
+          borderRadius: '32px',
+          display: 'flex', flexDirection: 'column',
+          alignItems: 'center', gap: '8px',
+          padding: '16px 8px',
+          zIndex: 'var(--z-tab)' as unknown as number,
+          fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+        }}
+        className="tab-bar-container"
+      >
         {TABS.map(tab => {
           const active = isActive(tab.path)
           return (
@@ -72,6 +96,7 @@ export default function TabBar() {
               key={tab.path}
               onClick={() => router.push(tab.path)}
               title={tab.label}
+              tabIndex={hidden ? -1 : 0}
               style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 width: '48px', height: '48px',
@@ -94,28 +119,39 @@ export default function TabBar() {
   }
 
   return (
-    <nav id="tab-bar" className="tab-bar-container" style={{
-      position: 'fixed', bottom: 28, left: '50%',
-      transform: 'translateX(-50%)',
-      background: 'rgba(255,255,255,0.08)',
-      backdropFilter: 'blur(25px) saturate(150%)',
-      WebkitBackdropFilter: 'blur(25px) saturate(150%)',
-      border: '0.5px solid rgba(255,255,255,0.25)',
-      boxShadow: '0 4px 24px rgba(0,0,0,0.06), inset 0 1px 1px rgba(255,255,255,0.3)',
-      borderRadius: '40px', padding: '10px 6px',
-      display: 'flex', flexDirection: 'row', flexWrap: 'nowrap',
-      justifyContent: 'space-around',
-      alignItems: 'center', gap: '4px',
-      zIndex: 'var(--z-tab)' as unknown as number,
-      width: 'min(calc(100vw - 48px), 387px)',
-      fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
-    }}>
+    <nav
+      id="tab-bar"
+      className="tab-bar-container"
+      aria-hidden={hidden}
+      style={{
+        position: 'fixed', bottom: 28, left: '50%',
+        transform: hidden
+          ? 'translateX(-50%) translateY(calc(100% + 40px))'
+          : 'translateX(-50%)',
+        opacity: hidden ? 0 : 1,
+        pointerEvents: hidden ? 'none' : 'auto',
+        transition,
+        background: 'rgba(255,255,255,0.08)',
+        backdropFilter: 'blur(25px) saturate(150%)',
+        WebkitBackdropFilter: 'blur(25px) saturate(150%)',
+        border: '0.5px solid rgba(255,255,255,0.25)',
+        boxShadow: '0 4px 24px rgba(0,0,0,0.06), inset 0 1px 1px rgba(255,255,255,0.3)',
+        borderRadius: '40px', padding: '10px 6px',
+        display: 'flex', flexDirection: 'row', flexWrap: 'nowrap',
+        justifyContent: 'space-around',
+        alignItems: 'center', gap: '4px',
+        zIndex: 'var(--z-tab)' as unknown as number,
+        width: 'min(calc(100vw - 48px), 387px)',
+        fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+      }}
+    >
       {TABS.map(tab => {
         const active = isActive(tab.path)
         return (
           <button
             key={tab.path}
             onClick={() => router.push(tab.path)}
+            tabIndex={hidden ? -1 : 0}
             style={{
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               width: active ? '57px' : '43px',

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, useRef, type CSSProperties, type ReactNode } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { ArrowLeft, Bookmark, Camera, Pencil, Plus, Volume2, Settings } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -27,6 +27,7 @@ import {
   glassInputStyle,
 } from '@/lib/glassModalStyles'
 import { attachDebouncedFocusRefresh } from '@/lib/focusRefresh'
+import { shallowEqual } from '@/lib/shallowEqual'
 import { invalidateTabCache } from '@/lib/tabCache'
 
 function addRowStyle(isDark: boolean, marginBottom: string): CSSProperties {
@@ -166,38 +167,99 @@ export default function VocabularyDetailPage() {
     category: '',
     is_public: false,
   })
+  const lastWordsRef = useRef<Word[] | null>(null)
+  const lastFolderRef = useRef<Folder | null>(null)
 
-  const fetchWords = async () => {
+  const applyDetail = useCallback((nextFolder: Folder | null, nextWords: Word[], force = false) => {
+    const prevFolder = lastFolderRef.current
+    const prevWords = lastWordsRef.current
+    if (!force && prevFolder && prevWords) {
+      const sameFolder = shallowEqual(
+        {
+          id: prevFolder.id,
+          name: prevFolder.name,
+          description: prevFolder.description,
+          category: prevFolder.category,
+          is_public: prevFolder.is_public,
+        },
+        nextFolder
+          ? {
+              id: nextFolder.id,
+              name: nextFolder.name,
+              description: nextFolder.description,
+              category: nextFolder.category,
+              is_public: nextFolder.is_public,
+            }
+          : null,
+      )
+      const sameWords = shallowEqual(
+        prevWords.map(w => ({
+          id: w.id,
+          word: w.word,
+          meaning: w.meaning,
+          part_of_speech: w.part_of_speech,
+          example: w.example,
+          pronunciation: w.pronunciation,
+          difficulty: w.difficulty,
+          is_bookmarked: w.is_bookmarked,
+          correct_count: w.correct_count,
+        })),
+        nextWords.map(w => ({
+          id: w.id,
+          word: w.word,
+          meaning: w.meaning,
+          part_of_speech: w.part_of_speech,
+          example: w.example,
+          pronunciation: w.pronunciation,
+          difficulty: w.difficulty,
+          is_bookmarked: w.is_bookmarked,
+          correct_count: w.correct_count,
+        })),
+      )
+      if (sameFolder && sameWords) return false
+    }
+    lastFolderRef.current = nextFolder
+    lastWordsRef.current = nextWords
+    setFolder(nextFolder)
+    setWords(nextWords)
+    if (nextFolder) {
+      setEditForm({
+        name: nextFolder.name || '',
+        description: nextFolder.description || '',
+        category: nextFolder.category || '',
+        is_public: nextFolder.is_public || false,
+      })
+    }
+    return true
+  }, [])
+
+  const fetchWords = useCallback(async (opts?: { force?: boolean }) => {
     try {
       const supabase = createClient()
       const { data: folderData } = await supabase.from('folders').select('*').eq('id', folderId).single()
-      if (folderData) {
-        setFolder(folderData)
-        setEditForm({
-          name: folderData.name || '',
-          description: folderData.description || '',
-          category: folderData.category || '',
-          is_public: folderData.is_public || false,
-        })
-      }
       const { data: wordData } = await supabase
         .from('words')
         .select('*')
         .eq('folder_id', folderId)
         .order('created_at', { ascending: true })
-      setWords(wordData || [])
+      applyDetail(folderData || null, wordData || [], opts?.force)
     } catch (e) {
       console.error('단어 로딩 오류:', e)
       await showAlert(t.common.error)
     } finally {
       setLoading(false)
     }
-  }
+    // t.common.error intentionally omitted — avoid remount flash on lang change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [applyDetail, folderId])
 
   useEffect(() => {
-    fetchWords()
+    lastWordsRef.current = null
+    lastFolderRef.current = null
+    setLoading(true)
+    void fetchWords({ force: true })
     return attachDebouncedFocusRefresh(() => { void fetchWords() })
-  }, [folderId])
+  }, [folderId, fetchWords])
 
   const FILTERS = lang === 'en' ? FILTERS_EN : FILTERS_KO
 
@@ -280,7 +342,13 @@ export default function VocabularyDetailPage() {
         return
       }
 
-      setFolder(prev => prev ? { ...prev, ...editForm, name: trimmedName, is_public: data.is_public } : prev)
+      setFolder(prev => {
+        const next = prev
+          ? { ...prev, ...editForm, name: trimmedName, is_public: data.is_public }
+          : prev
+        if (next) lastFolderRef.current = next
+        return next
+      })
       setEditForm(f => ({ ...f, name: trimmedName, is_public: !!data.is_public }))
       invalidateTabCache(['home', 'vocabulary', 'study'])
       setShowEditSheet(false)
@@ -327,7 +395,11 @@ export default function VocabularyDetailPage() {
     const supabase = createClient()
     const { error } = await supabase.from('words').update({ is_bookmarked: !word.is_bookmarked }).eq('id', word.id)
     if (error) { await showAlert(t.alert.saveFailed); return }
-    setWords(prev => prev.map(w => w.id === word.id ? { ...w, is_bookmarked: !w.is_bookmarked } : w))
+    setWords(prev => {
+      const next = prev.map(w => w.id === word.id ? { ...w, is_bookmarked: !w.is_bookmarked } : w)
+      lastWordsRef.current = next
+      return next
+    })
     invalidateTabCache(['home', 'vocabulary', 'study', 'profile'])
   }
 
@@ -335,7 +407,11 @@ export default function VocabularyDetailPage() {
     const supabase = createClient()
     const { error } = await supabase.from('words').delete().eq('id', wordId)
     if (error) { await showAlert(t.alert.deleteFailed); return }
-    setWords(prev => prev.filter(w => w.id !== wordId))
+    setWords(prev => {
+      const next = prev.filter(w => w.id !== wordId)
+      lastWordsRef.current = next
+      return next
+    })
     invalidateTabCache(['home', 'vocabulary', 'study', 'profile'])
     showToast(lang === 'en' ? 'Deleted' : '삭제되었습니다', 'success')
   }

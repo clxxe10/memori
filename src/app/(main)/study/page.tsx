@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { ChevronRight, HelpCircle } from 'lucide-react'
 import HelpSheet from '@/components/ui/HelpSheet'
@@ -13,6 +13,7 @@ import { showAlert } from '@/components/ui/AlertHost'
 import CenterModal from '@/components/ui/CenterModal'
 import { useIsDark } from '@/hooks/useIsDark'
 import { glassButtonSecondary } from '@/lib/glassModalStyles'
+import { shallowEqual } from '@/lib/shallowEqual'
 import { getTabCache, setTabCache, tabCacheKey } from '@/lib/tabCache'
 
 type StudyFolder = { id: string; name: string; icon: string; word_count?: number; color?: string }
@@ -119,6 +120,21 @@ export default function StudyPage() {
     if (saved) setFavorites(JSON.parse(saved))
   }, [])
 
+  const lastStudyFoldersRef = useRef<StudyFolder[] | null>(null)
+
+  const applyStudyFolders = useCallback((next: StudyFolder[], force = false) => {
+    const prev = lastStudyFoldersRef.current
+    if (!force && prev) {
+      const same = shallowEqual(
+        prev.map(f => ({ id: f.id, name: f.name, word_count: f.word_count, color: f.color, icon: f.icon })),
+        next.map(f => ({ id: f.id, name: f.name, word_count: f.word_count, color: f.color, icon: f.icon })),
+      )
+      if (same) return
+    }
+    lastStudyFoldersRef.current = next
+    setFolders(next)
+  }, [])
+
   useEffect(() => {
     let cancelled = false
     const loadFolders = async (sessionUser: { id: string }) => {
@@ -131,7 +147,7 @@ export default function StudyPage() {
           .order('created_at', { ascending: false })
         if (cancelled) return
         if (!folderData) {
-          setFolders([])
+          applyStudyFolders([])
           setTabCache(tabCacheKey(uid, 'study'), { user: sessionUser, folders: [] })
           return
         }
@@ -145,7 +161,7 @@ export default function StudyPage() {
           })
         )
         if (cancelled) return
-        setFolders(foldersWithCount)
+        applyStudyFolders(foldersWithCount)
         setTabCache(tabCacheKey(uid, 'study'), { user: sessionUser, folders: foldersWithCount })
       } catch (e) {
         console.error('폴더 로딩 오류:', e)
@@ -166,7 +182,7 @@ export default function StudyPage() {
 
       const cached = getTabCache<StudyTabCache>(tabCacheKey(nextUser.id, 'study'))
       if (cached) {
-        setFolders(cached.folders)
+        applyStudyFolders(cached.folders, true)
         setLoadingFolders(false)
       } else {
         setLoadingFolders(true)
@@ -175,7 +191,7 @@ export default function StudyPage() {
     }
     void boot()
     return () => { cancelled = true }
-  }, [])
+  }, [applyStudyFolders])
 
   const toggleFavorite = (id: string, e: React.MouseEvent) => {
     e.stopPropagation()

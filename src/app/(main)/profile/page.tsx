@@ -21,6 +21,7 @@ import { showToast } from '@/components/ui/Toast'
 import { useIsDark } from '@/hooks/useIsDark'
 import { useTranslation } from '@/lib/i18n'
 import { glassInputStyle } from '@/lib/glassModalStyles'
+import { shallowEqual } from '@/lib/shallowEqual'
 import { clearAllTabCache, getTabCache, invalidateTabCache, setTabCache, tabCacheKey } from '@/lib/tabCache'
 
 type ProfileTabCache = {
@@ -73,7 +74,21 @@ export default function ProfilePage() {
       if (savedNotifTime) setNotificationTime(savedNotifTime)
     }
 
-    const applyCache = (data: ProfileTabCache) => {
+    let lastPayload: ProfileTabCache | null = null
+
+    const applyCache = (data: ProfileTabCache, force = false) => {
+      if (!force && lastPayload) {
+        const same =
+          lastPayload.user?.id === data.user?.id &&
+          lastPayload.nickname === data.nickname &&
+          lastPayload.dailyGoal === data.dailyGoal &&
+          shallowEqual(lastPayload.stats, data.stats)
+        if (same) {
+          applyLocalPrefs()
+          return
+        }
+      }
+      lastPayload = data
       setUser(data.user)
       setStats(data.stats)
       setNickname(data.nickname)
@@ -106,8 +121,6 @@ export default function ProfilePage() {
           streak: statsData?.streak_days || 0,
           total: words?.length || 0,
         }
-
-        applyLocalPrefs()
 
         let nextUser = user
         let nextDailyGoal: number | null = null
@@ -155,7 +168,7 @@ export default function ProfilePage() {
       }
       const cached = getTabCache<ProfileTabCache>(tabCacheKey(uid, 'profile'))
       if (cached) {
-        applyCache(cached)
+        applyCache(cached, true)
         setLoading(false)
       }
       await fetchData()

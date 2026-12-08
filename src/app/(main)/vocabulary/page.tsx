@@ -39,6 +39,7 @@ import {
   glassSheetTitleStyle,
 } from '@/lib/glassModalStyles'
 import { attachDebouncedFocusRefresh } from '@/lib/focusRefresh'
+import { shallowEqual } from '@/lib/shallowEqual'
 import { getTabCache, invalidateTabCache, setTabCache, tabCacheKey } from '@/lib/tabCache'
 
 type Folder = {
@@ -90,6 +91,41 @@ export default function VocabularyPage() {
     setDescOpen(false)
   }
 
+  const lastVocabRef = useRef<VocabTabCache | null>(null)
+
+  const applyVocabCache = (payload: VocabTabCache, force = false) => {
+    const prev = lastVocabRef.current
+    if (!force && prev) {
+      const sameUser = prev.user?.id === payload.user?.id
+      const sameFolders = shallowEqual(
+        prev.folders.map(f => ({
+          id: f.id,
+          name: f.name,
+          word_count: f.word_count,
+          mastered_count: f.mastered_count,
+          is_public: f.is_public,
+          category: f.category,
+          description: f.description,
+          color: f.color,
+        })),
+        payload.folders.map(f => ({
+          id: f.id,
+          name: f.name,
+          word_count: f.word_count,
+          mastered_count: f.mastered_count,
+          is_public: f.is_public,
+          category: f.category,
+          description: f.description,
+          color: f.color,
+        })),
+      )
+      if (sameUser && sameFolders) return
+    }
+    lastVocabRef.current = payload
+    setUser(payload.user)
+    setFolders(payload.folders)
+  }
+
   const fetchFolders = async () => {
     try {
       const supabase = createClient()
@@ -105,8 +141,7 @@ export default function VocabularyPage() {
 
       if (!folderData) {
         const payload: VocabTabCache = { user, folders: [] }
-        setUser(user)
-        setFolders([])
+        applyVocabCache(payload)
         setTabCache(tabCacheKey(user.id, 'vocabulary'), payload)
         setLoading(false)
         return
@@ -124,8 +159,7 @@ export default function VocabularyPage() {
         })
       )
       const payload: VocabTabCache = { user, folders: foldersWithCount }
-      setUser(user)
-      setFolders(foldersWithCount)
+      applyVocabCache(payload)
       setTabCache(tabCacheKey(user.id, 'vocabulary'), payload)
       setLoading(false)
     } catch (e) {
@@ -148,8 +182,7 @@ export default function VocabularyPage() {
       }
       const cached = getTabCache<VocabTabCache>(tabCacheKey(uid, 'vocabulary'))
       if (cached) {
-        setUser(cached.user)
-        setFolders(cached.folders)
+        applyVocabCache(cached, true)
         setLoading(false)
       }
       await fetchFolders()

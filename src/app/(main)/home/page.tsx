@@ -16,6 +16,7 @@ import CenterModal from '@/components/ui/CenterModal'
 import { useIsDark } from '@/hooks/useIsDark'
 import { glassButtonSecondary } from '@/lib/glassModalStyles'
 import { attachDebouncedFocusRefresh } from '@/lib/focusRefresh'
+import { shallowEqual } from '@/lib/shallowEqual'
 import { getTabCache, invalidateTabCache, setTabCache, tabCacheKey } from '@/lib/tabCache'
 
 type HomeFolder = { id: string; name: string; icon: string; color?: string; word_count: number }
@@ -55,6 +56,7 @@ export default function HomePage() {
   const pagePadding = usePagePadding()
   const bp = useBreakpoint()
   const reviewCardRef = useRef<HTMLDivElement>(null)
+  const lastPayloadRef = useRef<HomeTabCache | null>(null)
 
   const animatedReviewCount = useCountUp(reviewCount)
   const animatedTotalWords = useCountUp(totalWords)
@@ -62,7 +64,25 @@ export default function HomePage() {
   const animatedStreakDays = useCountUp(streakDays)
   const animatedTodayWords = useCountUp(todayWordsStudied)
 
-  const applyHomeCache = useCallback((data: HomeTabCache) => {
+  const applyHomeCache = useCallback((data: HomeTabCache, opts?: { force?: boolean }) => {
+    const prev = lastPayloadRef.current
+    if (!opts?.force && prev) {
+      const same =
+        prev.reviewCount === data.reviewCount &&
+        prev.totalWords === data.totalWords &&
+        prev.masteredWords === data.masteredWords &&
+        prev.todayWordsStudied === data.todayWordsStudied &&
+        prev.dailyGoal === data.dailyGoal &&
+        prev.streakDays === data.streakDays &&
+        prev.user?.id === data.user?.id &&
+        prev.todayWord?.id === data.todayWord?.id &&
+        shallowEqual(
+          prev.folders.map(f => ({ id: f.id, name: f.name, word_count: f.word_count, color: f.color })),
+          data.folders.map(f => ({ id: f.id, name: f.name, word_count: f.word_count, color: f.color })),
+        )
+      if (same) return false
+    }
+    lastPayloadRef.current = data
     setUser(data.user)
     setReviewCount(data.reviewCount)
     setTotalWords(data.totalWords)
@@ -72,6 +92,7 @@ export default function HomePage() {
     setStreakDays(data.streakDays)
     setFolders(data.folders)
     setTodayWord(data.todayWord)
+    return true
   }, [])
 
   const fetchData = useCallback(async () => {
@@ -194,7 +215,7 @@ export default function HomePage() {
       }
       const cached = getTabCache<HomeTabCache>(tabCacheKey(uid, 'home'))
       if (cached) {
-        applyHomeCache(cached)
+        applyHomeCache(cached, { force: true })
         setLoading(false)
       }
       await fetchData()
