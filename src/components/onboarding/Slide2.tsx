@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { signInWithProvider } from '@/lib/oauth'
 import { clearAllTabCache } from '@/lib/tabCache'
 import { useTranslation } from '@/lib/i18n'
-import { useKeyboard } from '@/hooks/useKeyboard'
+import { useKeyboardInset } from '@/hooks/useKeyboardInset'
 import {
   ONBOARDING_ILLUST_CSS,
   onboardingAppleCta,
@@ -132,7 +132,7 @@ export default function Slide2({
   initialError, onClearInitialError,
 }: Props) {
   const { t, lang } = useTranslation()
-  const { keyboardHeight, isKeyboardOpen } = useKeyboard()
+  const { keyboardOpen } = useKeyboardInset()
   const [mode, setMode] = useState<'select' | 'signup' | 'login'>(initialError ? 'signup' : 'select')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -239,7 +239,6 @@ export default function Slide2({
     else { onBack() }
   }
 
-  const keyboardPad = isKeyboardOpen ? Math.max(0, keyboardHeight - 40) : 0
   const anim = `${stepDir === 'forward' ? 'onbSlideInRight' : 'onbSlideInLeft'} 0.32s cubic-bezier(0.32, 0.72, 0, 1) both`
 
   let middle: ReactNode = null
@@ -449,7 +448,7 @@ export default function Slide2({
         {middle}
       </div>
 
-      <div style={onboardingFooter(keyboardPad)}>
+      <div style={onboardingFooter(keyboardOpen)}>
         {footer}
       </div>
     </div>

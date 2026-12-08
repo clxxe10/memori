@@ -53,7 +53,7 @@ function OnboardingContent() {
   return (
     <main style={{
       position: 'fixed', inset: 0,
-      height: '100dvh',
+      height: 'calc(100dvh - var(--kb-height, 0px))',
       background: 'var(--m-bg)',
       color: 'var(--m-fg)',
       fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", system-ui, sans-serif',

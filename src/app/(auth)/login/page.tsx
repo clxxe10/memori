@@ -70,13 +70,15 @@ export default function LoginPage() {
 
   return (
     <main style={{
-      minHeight: '100vh',
+      minHeight: 'calc(100dvh - var(--kb-height, 0px))',
       backgroundColor: 'var(--color-bg)',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
       justifyContent: 'center',
-      padding: '32px 24px',
+      padding: 'calc(env(safe-area-inset-top) + 16px) 24px calc(16px + var(--kb-height, 0px))',
+      boxSizing: 'border-box',
+      overflowY: 'auto',
       fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
     }}>
       <div style={{

@@ -256,7 +256,7 @@ function SearchPageContent() {
     <main style={{
       minHeight: '100vh',
       backgroundColor: 'var(--color-bg)',
-      paddingBottom: '100px',
+      paddingBottom: 'calc(100px + var(--kb-height, 0px))',
       fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
     }}>
       <PullToRefresh onRefresh={async () => { await fetchPublicFolders() }}>

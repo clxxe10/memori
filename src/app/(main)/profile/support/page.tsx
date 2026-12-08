@@ -98,7 +98,7 @@ export default function SupportPage() {
   }
 
   return (
-    <main style={{ minHeight: '100vh', backgroundColor: 'var(--color-bg)', paddingBottom: '100px', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+    <main style={{ minHeight: 'calc(100dvh - var(--kb-height, 0px))', backgroundColor: 'var(--color-bg)', paddingBottom: 'calc(100px + var(--kb-height, 0px))', boxSizing: 'border-box', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
       <div style={{ maxWidth: CONTENT_MAX_WIDTH, margin: '0 auto', padding }}>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px' }}>

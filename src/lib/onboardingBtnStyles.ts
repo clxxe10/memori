@@ -246,13 +246,12 @@ export const onboardingBody: CSSProperties = {
   minHeight: 0,
 }
 
-export function onboardingFooter(keyboardPad = 0): CSSProperties {
-  const basePad = 'max(20px, calc(env(safe-area-inset-bottom) + 12px))'
+export function onboardingFooter(keyboardOpen = false): CSSProperties {
   return {
     marginTop: 'auto',
     paddingLeft: 20,
     paddingRight: 20,
-    paddingBottom: keyboardPad > 0 ? `calc(${basePad} + ${keyboardPad}px)` : basePad,
+    paddingBottom: keyboardOpen ? '12px' : 'max(20px, calc(env(safe-area-inset-bottom) + 12px))',
     display: 'flex',
     flexDirection: 'column',
     gap: 12,

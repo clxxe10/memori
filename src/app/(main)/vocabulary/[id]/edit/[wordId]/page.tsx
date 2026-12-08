@@ -103,7 +103,7 @@ export default function EditWordPage() {
     <main style={{
       minHeight: '100vh',
       backgroundColor: 'var(--color-bg)',
-      paddingBottom: '100px',
+      paddingBottom: 'calc(100px + var(--kb-height, 0px))',
       fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
     }}>
       <div style={{ maxWidth: CONTENT_MAX_WIDTH, margin: '0 auto', padding }}>

@@ -9,7 +9,7 @@ import { detectLanguage } from '@/lib/detectLanguage'
 import { showToast } from '@/components/ui/Toast'
 import { fetchAiApi } from '@/lib/aiApiFetch'
 import { CONTENT_MAX_WIDTH, usePagePadding } from '@/lib/responsive'
-import { useKeyboard } from '@/hooks/useKeyboard'
+import { useKeyboardInset } from '@/hooks/useKeyboardInset'
 import { useTranslation } from '@/lib/i18n'
 import { invalidateTabCache } from '@/lib/tabCache'
 
@@ -38,7 +38,7 @@ export default function AddWordPage() {
   } | null>(null)
   const [error, setError] = useState('')
   const padding = usePagePadding('100px')
-  const { keyboardHeight, isKeyboardOpen } = useKeyboard()
+  const { keyboardOpen } = useKeyboardInset()
 
   const runGenerateWordInfo = async (payload: { word: string; meaning?: string }) => {
     const result = await fetchAiApi('/api/generate-word-info', payload)
@@ -142,7 +142,7 @@ export default function AddWordPage() {
         backgroundColor: 'var(--color-bg)',
         fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
         padding,
-        paddingBottom: '100px',
+        paddingBottom: 'calc(100px + var(--kb-height, 0px))',
       }}
     >
       <div style={{ maxWidth: CONTENT_MAX_WIDTH, margin: '0 auto' }}>
@@ -279,7 +279,7 @@ export default function AddWordPage() {
         position: 'fixed',
         left: 0,
         right: 0,
-        bottom: isKeyboardOpen ? keyboardHeight + 8 : 80,
+        bottom: keyboardOpen ? 'calc(var(--kb-height, 0px) + 8px)' : 'max(80px, calc(env(safe-area-inset-bottom) + 64px))',
         padding: '12px 24px',
         background: 'var(--color-bg)',
         borderTop: '1px solid var(--color-border)',

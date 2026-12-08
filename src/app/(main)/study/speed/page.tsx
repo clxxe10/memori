@@ -6,6 +6,7 @@ import { ArrowLeft } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { recordStudyProgress } from '@/lib/studyTracker'
 import { useTranslation } from '@/lib/i18n'
+import { useKeyboardInset, useLockBodyScroll } from '@/hooks/useKeyboardInset'
 
 type Word = {
   id: string
@@ -33,6 +34,8 @@ function SpeedContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const folderId = searchParams.get('folderId')
+  const { keyboardOpen } = useKeyboardInset()
+  useLockBodyScroll()
 
   const [words, setWords] = useState<Word[]>([])
   const [fallingWords, setFallingWords] = useState<FallingWord[]>([])
@@ -639,14 +642,14 @@ function SpeedContent() {
 
   return (
     <main style={{
-      position: 'fixed', top: 0, left: 0, right: 0,
-      height: 'var(--viewport-height, 100vh)',
+      position: 'fixed', inset: 0,
+      height: 'calc(100dvh - var(--kb-height, 0px))',
       background: 'var(--color-bg)',
       display: 'flex', flexDirection: 'column',
       fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
       overflow: 'hidden',
       paddingTop: 'env(safe-area-inset-top)',
-      paddingBottom: 'env(safe-area-inset-bottom)',
+      paddingBottom: keyboardOpen ? 0 : 'env(safe-area-inset-bottom)',
       boxSizing: 'border-box',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 20px 8px', flexShrink: 0 }}>

@@ -8,6 +8,7 @@ import { calculateNextReview } from '@/lib/srs'
 import { recordStudyProgress } from '@/lib/studyTracker'
 import { invalidateTabCache } from '@/lib/tabCache'
 import { usePagePadding } from '@/lib/responsive'
+import { useKeyboardInset, useLockBodyScroll } from '@/hooks/useKeyboardInset'
 import { useTranslation } from '@/lib/i18n'
 import { speak as speakWord } from '@/lib/tts'
 
@@ -34,7 +35,9 @@ function ReviewContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const folderId = searchParams.get('folderId')
-  const padding = usePagePadding('max(24px, calc(env(safe-area-inset-bottom) + 16px))')
+  const { keyboardOpen } = useKeyboardInset()
+  useLockBodyScroll()
+  const padding = usePagePadding(keyboardOpen ? '0px' : 'max(24px, calc(env(safe-area-inset-bottom) + 16px))')
 
   const [words, setWords] = useState<Word[]>([])
   const [current, setCurrent] = useState(0)
@@ -265,7 +268,7 @@ function ReviewContent() {
   const modeLabel = mode === 'flashcard' ? '플래시카드' : mode === 'quiz' ? '객관식' : '타이핑'
 
   return (
-    <main style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'var(--color-bg)', display: 'flex', flexDirection: 'column', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif', overflow: 'hidden', animation: 'pageEnter 0.25s cubic-bezier(0.32, 0.72, 0, 1) both', boxSizing: 'border-box' }}>
+    <main style={{ position: 'fixed', inset: 0, height: 'calc(100dvh - var(--kb-height, 0px))', backgroundColor: 'var(--color-bg)', display: 'flex', flexDirection: 'column', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif', overflow: 'hidden', animation: 'pageEnter 0.25s cubic-bezier(0.32, 0.72, 0, 1) both', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%', padding, maxWidth: 'min(560px, 100%)', margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', flexShrink: 0 }}>
@@ -340,7 +343,7 @@ function ReviewContent() {
         )}
 
         {mode === 'typing' && (
-          <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+          <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-evenly', overflowY: 'auto' }}>
             <div style={{ background: 'var(--color-surface)', borderRadius: '20px', boxShadow: '0 4px 20px rgba(0,0,0,0.09)', padding: '24px 20px', textAlign: 'center', marginBottom: '20px' }}>
               <div style={{ fontSize: '13px', color: 'var(--color-text-secondary)', marginBottom: '8px' }}>{t.study.typeWord}</div>
               <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--color-text-primary)', marginBottom: '6px' }}>{word.meaning}</div>

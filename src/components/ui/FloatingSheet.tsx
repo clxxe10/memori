@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { type CSSProperties, type ReactNode } from 'react'
 import OverlayPortal from '@/components/ui/OverlayPortal'
 import { useIsDark } from '@/hooks/useIsDark'
 import {
@@ -23,7 +23,7 @@ type Props = {
 }
 
 /**
- * iOS 26 floating bottom sheet (keyboard-aware via visualViewport).
+ * iOS 26 floating bottom sheet. Sits on --kb-height, just above the keyboard.
  * Use for forms with text inputs. Selection UIs should use CenterModal.
  */
 export default function FloatingSheet({
@@ -34,42 +34,14 @@ export default function FloatingSheet({
   style,
 }: Props) {
   const isDark = useIsDark()
-  const [kbInset, setKbInset] = useState(0)
-  const [vvHeight, setVvHeight] = useState(0)
-
-  useEffect(() => {
-    const vv = window.visualViewport
-    if (!vv) return
-
-    const update = () => {
-      // Distance from visual viewport bottom to layout viewport bottom (= keyboard inset)
-      const inset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
-      setKbInset(inset)
-      setVvHeight(vv.height)
-    }
-
-    update()
-    vv.addEventListener('resize', update)
-    vv.addEventListener('scroll', update)
-    return () => {
-      vv.removeEventListener('resize', update)
-      vv.removeEventListener('scroll', update)
-    }
-  }, [])
-
-  const keyboardOpen = kbInset > 0
 
   const shellStyle: CSSProperties = {
     position: 'fixed',
     left: '10px',
     right: '10px',
-    bottom: keyboardOpen
-      ? `${kbInset + 10}px`
-      : 'calc(10px + env(safe-area-inset-bottom, 0px))',
+    bottom: 'calc(10px + var(--kb-height, 0px) + var(--kb-safe-bottom, env(safe-area-inset-bottom, 0px)))',
     zIndex: 'var(--z-overlay)' as unknown as number,
-    maxHeight: keyboardOpen && vvHeight > 0
-      ? `${Math.max(200, vvHeight - 20)}px`
-      : 'calc(100dvh - env(safe-area-inset-top, 0px) - 40px)',
+    maxHeight: 'max(200px, calc(100dvh - var(--kb-height, 0px) - env(safe-area-inset-top, 0px) - 24px))',
     display: 'flex',
     flexDirection: 'column',
     overflow: 'hidden',

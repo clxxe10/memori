@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
 import TimeTracker from '@/components/providers/TimeTracker'
 import NativeAuthListener from '@/components/NativeAuthListener'
+import KeyboardController from '@/components/KeyboardController'
 import { TranslationProvider } from '@/lib/i18n'
 
 import './globals.css'
@@ -49,6 +50,7 @@ export default function RootLayout({
           <TranslationProvider>
             <TimeTracker />
             <NativeAuthListener />
+            <KeyboardController />
             {children}
           </TranslationProvider>
         </ThemeProvider>

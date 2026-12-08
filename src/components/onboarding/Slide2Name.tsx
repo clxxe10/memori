@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useTranslation } from '@/lib/i18n'
-import { useKeyboard } from '@/hooks/useKeyboard'
+import { useKeyboardInset } from '@/hooks/useKeyboardInset'
 import {
   onboardingBackBtn,
   onboardingDisabledCta,
@@ -25,11 +25,9 @@ interface Props {
 
 export default function Slide2Name({ onNext, onBack, name, setName }: Props) {
   const { t, lang } = useTranslation()
-  const { keyboardHeight, isKeyboardOpen } = useKeyboard()
+  const { keyboardOpen } = useKeyboardInset()
   const [isSaving, setIsSaving] = useState(false)
   const [focused, setFocused] = useState(false)
-
-  const keyboardPad = isKeyboardOpen ? Math.max(0, keyboardHeight - 40) : 0
   const trimmed = name.trim()
   const count = name.length
 
@@ -83,7 +81,7 @@ export default function Slide2Name({ onNext, onBack, name, setName }: Props) {
         </div>
       </div>
 
-      <div style={onboardingFooter(keyboardPad)}>
+      <div style={onboardingFooter(keyboardOpen)}>
         <button
           onClick={async () => {
             if (!trimmed) return
