@@ -8,8 +8,8 @@ import { CONTENT_MAX_WIDTH, usePagePadding } from '@/lib/responsive'
 import { useBreakpoint } from '@/hooks/useBreakpoint'
 import { useSwipe } from '@/hooks/useSwipe'
 import { haptics } from '@/lib/haptics'
-import SelectDropdown from '@/components/ui/SelectDropdown'
 import EmptyState from '@/components/ui/EmptyState'
+import CategoryChips from '@/components/ui/CategoryChips'
 import { WordSkeleton } from '@/components/ui/Skeleton'
 import { showToast } from '@/components/ui/Toast'
 import { showAlert, showConfirm } from '@/components/ui/AlertHost'
@@ -631,35 +631,27 @@ export default function VocabularyDetailPage() {
             </div>
 
             <div>
-              <p style={{ fontSize: '12px', fontWeight: 700, color: 'var(--color-text-secondary)', marginBottom: '6px' }}>{lang === 'en' ? 'Category' : '카테고리'}</p>
-              <SelectDropdown
-                variant="field"
+              <p style={{ fontSize: '12px', fontWeight: 700, color: 'var(--color-text-secondary)', marginBottom: '8px' }}>{lang === 'en' ? 'Category' : '카테고리'}</p>
+              <CategoryChips
                 value={editForm.category}
                 onChange={val => setEditForm(f => ({ ...f, category: val }))}
-                options={[
-                  { value: '수능', label: lang === 'en' ? 'CSAT' : '수능' },
-                  { value: '토익', label: lang === 'en' ? 'TOEIC' : '토익' },
-                  { value: '일상', label: lang === 'en' ? 'Daily' : '일상' },
-                  { value: '비즈니스', label: lang === 'en' ? 'Business' : '비즈니스' },
-                  { value: '기타', label: lang === 'en' ? 'Other' : '기타' },
-                ]}
-                placeholder={lang === 'en' ? 'Select category' : '카테고리 선택'}
+                lang={lang}
               />
             </div>
 
             <div style={{
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-              height: '56px', padding: '0 14px',
-              background: isDark ? 'rgba(120,120,128,0.22)' : 'rgba(120,120,128,0.12)',
-              borderRadius: '14px', boxSizing: 'border-box',
+              minHeight: '52px', padding: '12px 2px',
+              borderTop: '0.5px solid var(--color-border)',
+              borderBottom: '0.5px solid var(--color-border)',
+              boxSizing: 'border-box',
             }}>
-              <div>
-                <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--color-text-primary)', margin: 0 }}>공개</p>
-                <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', margin: 0 }}>다른 사용자에게 공개</p>
-              </div>
+              <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--color-text-primary)', margin: 0 }}>
+                {lang === 'en' ? 'Share with others' : '다른 사람에게 공개'}
+              </p>
               <div onClick={() => setEditForm(f => ({ ...f, is_public: !f.is_public }))}
                 style={{ width: '44px', height: '26px', borderRadius: '20px', background: editForm.is_public ? 'var(--color-neutral)' : 'var(--color-track)', position: 'relative', cursor: 'pointer', transition: 'background 0.2s', flexShrink: 0 }}>
-                <div style={{ width: '20px', height: '20px', borderRadius: '50%', background: '#fff', position: 'absolute', top: '3px', left: editForm.is_public ? '21px' : '3px', transition: 'left 0.2s', boxShadow: '0 1px 4px rgba(0,0,0,0.15)' }} />
+                <div style={{ width: '20px', height: '20px', borderRadius: '50%', background: '#fff', position: 'absolute', top: '3px', left: editForm.is_public ? '21px' : '3px', transition: 'left 0.2s' }} />
               </div>
             </div>
           </div>

@@ -18,24 +18,23 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ChevronRight, Plus, Search, X } from 'lucide-react'
+import { ChevronRight, Minus, Plus, Search, X } from 'lucide-react'
 
 import { createClient } from '@/lib/supabase/client'
 import { usePagePadding } from '@/lib/responsive'
-import SelectDropdown from '@/components/ui/SelectDropdown'
 import EmptyState from '@/components/ui/EmptyState'
 import { showToast } from '@/components/ui/Toast'
 import { showAlert } from '@/components/ui/AlertHost'
 import { FolderSkeleton } from '@/components/ui/Skeleton'
 import PullToRefresh from '@/components/ui/PullToRefresh'
 import Coachmark from '@/components/ui/Coachmark'
+import CategoryChips from '@/components/ui/CategoryChips'
 import { useTranslation } from '@/lib/i18n'
 import { findBlockedInList } from '@/lib/contentFilter'
 import FloatingSheet from '@/components/ui/FloatingSheet'
 import { useIsDark } from '@/hooks/useIsDark'
 import {
   glassButtonPrimary,
-  glassInputLabelStyle,
   glassInputStyle,
   glassSheetTitleStyle,
 } from '@/lib/glassModalStyles'
@@ -68,8 +67,10 @@ export default function VocabularyPage() {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [showModal, setShowModal] = useState(false)
+  const [descOpen, setDescOpen] = useState(false)
   const pagePadding = usePagePadding()
   const addButtonRef = useRef<HTMLButtonElement>(null)
+  const descInputRef = useRef<HTMLInputElement>(null)
   const [creating, setCreating] = useState(false)
   const [newFolder, setNewFolder] = useState({
     name: '',
@@ -77,6 +78,17 @@ export default function VocabularyPage() {
     category: '',
     is_public: false,
   })
+
+  useEffect(() => {
+    if (!descOpen) return
+    const id = requestAnimationFrame(() => descInputRef.current?.focus())
+    return () => cancelAnimationFrame(id)
+  }, [descOpen])
+
+  const closeCreateModal = () => {
+    setShowModal(false)
+    setDescOpen(false)
+  }
 
   const fetchFolders = async () => {
     try {
@@ -231,6 +243,7 @@ export default function VocabularyPage() {
         category: '',
         is_public: false,
       })
+      setDescOpen(false)
       setShowModal(false)
       showToast(lang === 'en' ? 'Vocabulary created!' : '단어장이 만들어졌어요!')
     } catch (e) {
@@ -423,7 +436,7 @@ export default function VocabularyPage() {
 
       {showModal && (
         <FloatingSheet
-          onClose={() => setShowModal(false)}
+          onClose={closeCreateModal}
           footer={
             <button
               className="no-press-anim glass-press"
@@ -439,65 +452,152 @@ export default function VocabularyPage() {
             </button>
           }
         >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
             <h2 style={{ ...glassSheetTitleStyle(isDark), margin: 0 }}>{t.vocab.newFolder}</h2>
-            <button onClick={() => setShowModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '4px' }}>
+            <button onClick={closeCreateModal} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '4px' }}>
               <X size={20} color="var(--color-text-secondary)" />
             </button>
           </div>
 
-          <div style={{ marginBottom: '16px' }}>
-            <label style={glassInputLabelStyle()}>{t.vocab.folderName}</label>
-            <input value={newFolder.name} onChange={e => setNewFolder(f => ({ ...f, name: e.target.value }))}
-              placeholder={lang === 'en' ? 'e.g. TOEIC Essential Words' : '예: 토익 필수 단어'}
-              style={glassInputStyle(isDark)} />
+          <div style={{ marginBottom: '14px' }}>
+            <input
+              value={newFolder.name}
+              onChange={e => setNewFolder(f => ({ ...f, name: e.target.value }))}
+              placeholder={lang === 'en' ? 'Vocabulary name' : '단어장 이름'}
+              autoFocus={false}
+              style={glassInputStyle(isDark)}
+            />
           </div>
 
-          <div style={{ marginBottom: '16px' }}>
-            <label style={glassInputLabelStyle()}>
-              {t.vocab.folderDesc} <span style={{ fontWeight: 400, color: 'var(--color-text-tertiary)' }}>{lang === 'en' ? '(optional)' : '(선택)'}</span>
-            </label>
-            <input value={newFolder.description} onChange={e => setNewFolder(f => ({ ...f, description: e.target.value }))}
-              placeholder={lang === 'en' ? 'Brief description' : '이 단어장에 대한 간단한 설명'}
-              style={glassInputStyle(isDark)} />
-          </div>
-
-          <div style={{ marginBottom: '16px' }}>
-            <label style={glassInputLabelStyle()}>{t.vocab.category}</label>
-            <SelectDropdown
-              variant="field"
+          <div style={{ marginBottom: '10px' }}>
+            <CategoryChips
               value={newFolder.category}
               onChange={val => setNewFolder(f => ({ ...f, category: val }))}
-              options={[
-                { value: '수능', label: lang === 'en' ? 'CSAT' : '수능' },
-                { value: '토익', label: lang === 'en' ? 'TOEIC' : '토익' },
-                { value: '일상', label: lang === 'en' ? 'Daily' : '일상' },
-                { value: '비즈니스', label: lang === 'en' ? 'Business' : '비즈니스' },
-                { value: '기타', label: lang === 'en' ? 'Other' : '기타' },
-              ]}
-              placeholder={lang === 'en' ? 'Select category' : '카테고리 선택'}
+              lang={lang}
             />
           </div>
 
           <div style={{
-            background: isDark ? 'rgba(120,120,128,0.22)' : 'rgba(120,120,128,0.12)',
-            borderRadius: '14px', height: '56px', padding: '0 14px',
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            boxSizing: 'border-box',
+            borderTop: '0.5px solid var(--color-border)',
+            borderBottom: '0.5px solid var(--color-border)',
           }}>
-            <div>
-              <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--color-text-primary)', margin: 0 }}>{t.vocab.isPublic}</p>
-              <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', margin: '2px 0 0' }}>{t.vocab.isPublicDesc}</p>
-            </div>
-            <div onClick={() => setNewFolder(f => ({ ...f, is_public: !f.is_public }))} style={{
-              width: '44px', height: '26px', borderRadius: '20px',
-              background: newFolder.is_public ? 'var(--color-neutral)' : 'var(--color-track)',
-              position: 'relative', cursor: 'pointer', flexShrink: 0,
-            }}>
+            {/* 설명 행 */}
+            <button
+              type="button"
+              onClick={() => setDescOpen((v) => !v)}
+              style={{
+                width: '100%',
+                minHeight: '52px',
+                padding: '12px 2px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+                background: 'none',
+                border: 'none',
+                borderBottom: '0.5px solid var(--color-border)',
+                cursor: 'pointer',
+                textAlign: 'left',
+                boxSizing: 'border-box',
+              }}
+            >
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <p style={{
+                  fontSize: '15px',
+                  fontWeight: 600,
+                  color: 'var(--color-text-primary)',
+                  margin: 0,
+                }}>
+                  {lang === 'en' ? 'Add description' : '설명 추가'}
+                </p>
+                {!descOpen && !!newFolder.description.trim() && (
+                  <p style={{
+                    fontSize: '13px',
+                    color: 'var(--color-text-secondary)',
+                    margin: '4px 0 0',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}>
+                    {newFolder.description.trim()}
+                  </p>
+                )}
+              </div>
+              <span
+                aria-hidden
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                  color: 'var(--color-text-secondary)',
+                  transition: 'transform 0.25s cubic-bezier(0.32,0.72,0,1)',
+                  transform: descOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                }}
+              >
+                {descOpen ? <Minus size={18} strokeWidth={2.25} /> : <Plus size={18} strokeWidth={2.25} />}
+              </span>
+            </button>
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateRows: descOpen ? '1fr' : '0fr',
+                transition: 'grid-template-rows 0.25s cubic-bezier(0.32,0.72,0,1)',
+              }}
+            >
               <div style={{
-                width: '20px', height: '20px', borderRadius: '50%', background: '#fff',
-                position: 'absolute', top: '3px', left: newFolder.is_public ? '21px' : '3px', transition: 'left 0.2s',
-              }} />
+                overflow: 'hidden',
+                opacity: descOpen ? 1 : 0,
+                transition: 'opacity 0.25s cubic-bezier(0.32,0.72,0,1)',
+              }}>
+                <div style={{ padding: '0 0 12px' }}>
+                  <input
+                    ref={descInputRef}
+                    value={newFolder.description}
+                    onChange={e => setNewFolder(f => ({ ...f, description: e.target.value }))}
+                    placeholder={lang === 'en' ? 'Brief description' : '이 단어장에 대한 간단한 설명'}
+                    style={{ ...glassInputStyle(isDark), marginTop: '4px' }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* 공개 행 */}
+            <div style={{
+              minHeight: '52px',
+              padding: '12px 2px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              boxSizing: 'border-box',
+            }}>
+              <p style={{
+                fontSize: '15px',
+                fontWeight: 600,
+                color: 'var(--color-text-primary)',
+                margin: 0,
+                minWidth: 0,
+                flex: 1,
+              }}>
+                {lang === 'en' ? 'Share with others' : '다른 사람에게 공개'}
+              </p>
+              <div
+                role="switch"
+                aria-checked={newFolder.is_public}
+                onClick={() => setNewFolder(f => ({ ...f, is_public: !f.is_public }))}
+                style={{
+                  width: '44px', height: '26px', borderRadius: '20px',
+                  background: newFolder.is_public ? 'var(--color-neutral)' : 'var(--color-track)',
+                  position: 'relative', cursor: 'pointer', flexShrink: 0,
+                }}
+              >
+                <div style={{
+                  width: '20px', height: '20px', borderRadius: '50%', background: '#fff',
+                  position: 'absolute', top: '3px', left: newFolder.is_public ? '21px' : '3px', transition: 'left 0.2s',
+                }} />
+              </div>
             </div>
           </div>
         </FloatingSheet>

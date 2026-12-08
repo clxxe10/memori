@@ -1,25 +1,25 @@
 import type { CSSProperties } from 'react'
 
-/** Liquid Glass surface fill */
+/** Flat opaque surface fill */
 export function glassSurface(isDark: boolean): string {
-  return isDark ? 'rgba(30,30,32,0.82)' : 'rgba(255,255,255,0.88)'
+  return isDark ? '#1C1C1E' : '#FFFFFF'
 }
 
-/** Liquid Glass border */
-export function glassBorder(isDark: boolean): string {
-  return `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.5)'}`
+/** No border (kept for call-site compatibility) */
+export function glassBorder(_isDark: boolean): string {
+  return 'none'
 }
 
-/** Inset highlight + outer soft shadow */
-export function glassShadow(): string {
-  return 'inset 0 1px 0 rgba(255,255,255,0.6), 0 20px 40px rgba(0,0,0,0.15)'
+/** Soft outer shadow only — no inset highlight */
+export function glassShadow(isDark = false): string {
+  return isDark
+    ? '0 12px 32px rgba(0,0,0,0.4)'
+    : '0 12px 32px rgba(0,0,0,0.12)'
 }
 
+/** @deprecated blur removed — returns empty for compatibility */
 export function glassBlur(): Pick<CSSProperties, 'backdropFilter' | 'WebkitBackdropFilter'> {
-  return {
-    backdropFilter: 'blur(40px) saturate(180%)',
-    WebkitBackdropFilter: 'blur(40px) saturate(180%)',
-  }
+  return {}
 }
 
 /** Shared surface style (panel / sheet / toast / popover) */
@@ -29,9 +29,8 @@ export function glassSurfaceStyle(
 ): CSSProperties {
   return {
     background: glassSurface(isDark),
-    ...glassBlur(),
-    border: glassBorder(isDark),
-    boxShadow: glassShadow(),
+    border: 'none',
+    boxShadow: glassShadow(isDark),
     borderRadius: opts?.borderRadius ?? '28px',
   }
 }
@@ -60,7 +59,7 @@ export function glassButtonSecondary(isDark: boolean): CSSProperties {
     height: '48px',
     borderRadius: '24px',
     border: 'none',
-    background: isDark ? 'rgba(120,120,128,0.32)' : 'rgba(120,120,128,0.16)',
+    background: isDark ? '#2C2C2E' : '#F2F2F7',
     color: 'var(--color-text-primary)',
     fontSize: '16px',
     fontWeight: 600,
@@ -103,7 +102,7 @@ export function glassCircleBtnStyle(isDark: boolean): CSSProperties {
     height: '36px',
     borderRadius: '50%',
     border: 'none',
-    background: isDark ? 'rgba(120,120,128,0.32)' : 'rgba(120,120,128,0.16)',
+    background: isDark ? '#2C2C2E' : '#F2F2F7',
     color: 'var(--color-text-primary)',
     fontSize: '20px',
     fontWeight: 500,
@@ -194,7 +193,7 @@ export function glassFixedPanelStyle(
 }
 
 /**
- * iOS 26 floating sheet — inset from screen edges, all corners rounded.
+ * iOS floating sheet — inset from screen edges, all corners rounded.
  * Outer shell is flex column; put scrollable content in glassSheetScrollStyle().
  */
 export function glassBottomSheetStyle(
@@ -283,7 +282,7 @@ export function glassOptionRowStyle(isDark: boolean, selected: boolean): CSSProp
     border: 'none',
     background: selected
       ? (isDark ? '#FFFFFF' : '#1C1C1E')
-      : (isDark ? 'rgba(120,120,128,0.22)' : 'rgba(120,120,128,0.12)'),
+      : (isDark ? '#2C2C2E' : '#F2F2F7'),
     color: selected
       ? (isDark ? '#1C1C1E' : '#FFFFFF')
       : 'var(--color-text-primary)',
@@ -302,7 +301,7 @@ export function glassInputStyle(isDark: boolean): CSSProperties {
     fontSize: '16px',
     borderRadius: '14px',
     border: 'none',
-    background: isDark ? 'rgba(120,120,128,0.22)' : 'rgba(120,120,128,0.12)',
+    background: isDark ? '#2C2C2E' : '#F2F2F7',
     color: 'var(--color-text-primary)',
     outline: 'none',
     boxSizing: 'border-box',
@@ -330,7 +329,6 @@ export function glassPopoverStyle(
     width: opts?.width ?? '220px',
     overflow: 'hidden',
     ...glassSurfaceStyle(isDark, { borderRadius: '18px' }),
-    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.6), 0 12px 32px rgba(0,0,0,0.18)',
     animation: 'modalEnter 0.2s cubic-bezier(0.32, 0.72, 0, 1) both',
   }
 }
@@ -371,15 +369,13 @@ export function glassToastStyle(isDark: boolean): CSSProperties {
     whiteSpace: 'nowrap',
     fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
     ...glassSurfaceStyle(isDark, { borderRadius: '22px' }),
-    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.6), 0 8px 24px rgba(0,0,0,0.12)',
     animation: 'glassToastIn 0.28s cubic-bezier(0.32, 0.72, 0, 1) both',
   }
 }
 
-/** Compact glass for coachmark bubble */
+/** Compact surface for coachmark bubble */
 export function glassCoachmarkStyle(isDark: boolean): CSSProperties {
   return {
     ...glassSurfaceStyle(isDark, { borderRadius: '18px' }),
-    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.6), 0 8px 24px rgba(0,0,0,0.12)',
   }
 }
