@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import { ChevronRight, HelpCircle } from 'lucide-react'
+import { Star } from 'lucide-react'
 import HelpSheet from '@/components/ui/HelpSheet'
 import Coachmark from '@/components/ui/Coachmark'
 import { createClient } from '@/lib/supabase/client'
@@ -39,80 +39,62 @@ export default function StudyPage() {
   const [loadingFolders, setLoadingFolders] = useState(false)
   const [isStarting, setIsStarting] = useState(false)
   const [helpMode, setHelpMode] = useState<string | null>(null)
+  const [pressedModeId, setPressedModeId] = useState<string | null>(null)
+  const [starPopId, setStarPopId] = useState<string | null>(null)
   const pagePadding = usePagePadding()
   const bp = useBreakpoint()
   const memorySetRef = useRef<HTMLDivElement>(null)
+  const longPressTimerRef = useRef<number | null>(null)
+  const longPressedRef = useRef(false)
 
   const ALL_MODES = [
     {
       id: 'flashcard',
       name: t.study.flashcard,
       desc: t.study.flashcardDesc,
-      emoji: '🃏',
-      color: 'rgba(28,28,30,0.09)',
       badge: lang === 'en' ? 'Recommended' : '추천',
-      badgeColor: '#1C1C1E',
-      badgeBg: 'rgba(28,28,30,0.08)',
     },
     {
       id: 'blink',
       name: t.study.blink,
       desc: t.study.blinkDesc,
-      emoji: '⚡',
-      color: 'rgba(52,199,89,0.09)',
-      badge: null,
+      badge: null as string | null,
     },
     {
       id: 'quiz',
       name: t.study.quiz,
       desc: t.study.quizDesc,
-      emoji: '📝',
-      color: 'rgba(255,149,0,0.09)',
-      badge: '인기',
-      badgeColor: '#B86800',
-      badgeBg: 'rgba(255,149,0,0.10)',
+      badge: lang === 'en' ? 'Popular' : '인기',
     },
     {
       id: 'typing',
       name: t.study.typing,
       desc: t.study.typingDesc,
-      emoji: '⌨️',
-      color: 'rgba(175,82,222,0.09)',
-      badge: null,
+      badge: null as string | null,
     },
     {
       id: 'speed',
       name: t.study.speed,
       desc: t.study.speedDesc,
-      emoji: '🚀',
-      color: 'rgba(251,191,36,0.10)',
       badge: 'NEW',
-      badgeColor: '#B45309',
-      badgeBg: 'rgba(251,191,36,0.12)',
     },
     {
       id: 'pdf',
       name: t.study.pdf,
       desc: t.study.pdfDesc,
-      emoji: '📄',
-      color: 'rgba(28,28,30,0.06)',
-      badge: null,
+      badge: null as string | null,
     },
     {
       id: 'review',
       name: t.study.review,
       desc: t.study.reviewDesc,
-      emoji: '🔁',
-      color: 'rgba(226,75,74,0.09)',
-      badge: null,
+      badge: null as string | null,
     },
     {
       id: 'listening',
       name: t.study.listening,
       desc: t.study.listeningDesc,
-      emoji: '🎧',
-      color: 'rgba(0,199,190,0.09)',
-      badge: null,
+      badge: null as string | null,
     },
   ]
 
@@ -194,8 +176,19 @@ export default function StudyPage() {
     return () => { cancelled = true }
   }, [applyStudyFolders])
 
-  const toggleFavorite = (id: string, e: React.MouseEvent) => {
+  const clearLongPress = () => {
+    if (longPressTimerRef.current != null) {
+      window.clearTimeout(longPressTimerRef.current)
+      longPressTimerRef.current = null
+    }
+    setPressedModeId(null)
+  }
+
+  const toggleFavorite = (id: string, e: React.SyntheticEvent) => {
     e.stopPropagation()
+    e.preventDefault()
+    setStarPopId(id)
+    window.setTimeout(() => setStarPopId(prev => (prev === id ? null : prev)), 200)
     setFavorites(prev => {
       const next = prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id]
       localStorage.setItem('study_favorites', JSON.stringify(next))
@@ -214,6 +207,28 @@ export default function StudyPage() {
     }
     setSelectedMode(id)
     setShowFolderSheet(true)
+  }
+
+  const onModePointerDown = (id: string) => {
+    longPressedRef.current = false
+    setPressedModeId(id)
+    longPressTimerRef.current = window.setTimeout(() => {
+      longPressTimerRef.current = null
+      longPressedRef.current = true
+      setPressedModeId(null)
+      setHelpMode(id)
+    }, 500)
+  }
+
+  const onModePointerUp = (id: string) => {
+    const wasLong = longPressedRef.current
+    clearLongPress()
+    if (!wasLong) handleMode(id)
+  }
+
+  const onModePointerCancel = () => {
+    clearLongPress()
+    longPressedRef.current = false
   }
 
   const handleStart = async (folderId?: string) => {
@@ -342,65 +357,60 @@ export default function StudyPage() {
                 {t.study.memorySetDesc}
               </p>
             </div>
-            <ChevronRight size={18} color="var(--color-text-tertiary)" style={{ flexShrink: 0, opacity: 0.8 }} />
           </div>
           )}
-          {modes.map(mode => (
-            <div
-              key={mode.id}
-              onClick={() => handleMode(mode.id)}
-              role="button"
-              style={{
-                ...flatCardStyle({ borderRadius: '18px', padding: '18px' }),
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                cursor: 'pointer',
-                boxSizing: 'border-box',
-                position: 'relative',
-              }}
-            >
-              <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '3px' }}>
-                  <span style={{
-                    fontSize: '15px', fontWeight: 700, color: 'var(--color-text-primary)',
-                    overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                  }}>
-                    {mode.name}
-                  </span>
-                  {mode.badge && (
+          {modes.map(mode => {
+            const isFav = favorites.includes(mode.id)
+            const isPressed = pressedModeId === mode.id
+            return (
+              <div
+                key={mode.id}
+                role="button"
+                onPointerDown={() => onModePointerDown(mode.id)}
+                onPointerUp={() => onModePointerUp(mode.id)}
+                onPointerLeave={onModePointerCancel}
+                onPointerCancel={onModePointerCancel}
+                onContextMenu={(e) => e.preventDefault()}
+                style={{
+                  ...flatCardStyle({ borderRadius: '18px', padding: '18px' }),
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  cursor: 'pointer',
+                  boxSizing: 'border-box',
+                  position: 'relative',
+                  transform: isPressed ? 'scale(0.98)' : 'scale(1)',
+                  transition: 'transform 0.15s ease',
+                  userSelect: 'none',
+                  WebkitUserSelect: 'none',
+                  touchAction: 'manipulation',
+                }}
+              >
+                <div style={{ flex: 1, minWidth: 0, overflow: 'hidden', paddingRight: '4px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '3px' }}>
                     <span style={{
-                      fontSize: '10px', fontWeight: 600,
-                      color: (mode as any).badgeColor || '#1C1C1E',
-                      background: (mode as any).badgeBg || 'rgba(28,28,30,0.08)',
-                      borderRadius: '6px', padding: '1px 6px',
-                      flexShrink: 0,
+                      fontSize: '15px', fontWeight: 700, color: 'var(--color-text-primary)',
+                      overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                     }}>
-                      {mode.badge}
+                      {mode.name}
                     </span>
-                  )}
+                    {mode.badge && (
+                      <span className="study-mode-badge">{mode.badge}</span>
+                    )}
+                  </div>
+                  <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {mode.desc}
+                  </p>
                 </div>
-                <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {mode.desc}
-                </p>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
                 <button
-                  onClick={(e) => {
+                  type="button"
+                  aria-label={isFav ? 'Unfavorite' : 'Favorite'}
+                  onPointerDown={(e) => {
                     e.stopPropagation()
-                    setHelpMode(mode.id)
+                    clearLongPress()
                   }}
-                  style={{
-                    background: 'none', border: 'none', cursor: 'pointer',
-                    padding: '4px', color: 'var(--color-text-tertiary)',
-                    flexShrink: 0,
-                  }}
-                >
-                  <HelpCircle size={16} />
-                </button>
-                <button
-                  onClick={e => toggleFavorite(mode.id, e)}
+                  onClick={(e) => toggleFavorite(mode.id, e)}
                   style={{
                     background: 'none', border: 'none',
                     width: '44px', height: '44px', minWidth: '44px', minHeight: '44px',
@@ -409,16 +419,18 @@ export default function StudyPage() {
                     flexShrink: 0,
                   }}
                 >
-                  <span style={{
-                    fontSize: 22,
-                    lineHeight: 1,
-                    opacity: favorites.includes(mode.id) ? 1 : 0.35,
-                  }}>⭐️</span>
+                  <span className={starPopId === mode.id ? 'study-star-pop' : undefined} style={{ display: 'flex' }}>
+                    <Star
+                      size={20}
+                      strokeWidth={1.8}
+                      fill={isFav ? 'var(--color-my)' : 'none'}
+                      color={isFav ? 'var(--color-my)' : (isDark ? '#48484A' : '#C7C7CC')}
+                    />
+                  </span>
                 </button>
-                <ChevronRight size={16} color="#C7C7CC" style={{ flexShrink: 0 }} />
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
 
         {tab === 'favorites' && modes.length === 0 && (
@@ -535,8 +547,8 @@ export default function StudyPage() {
           targetRef={memorySetRef}
           placement="bottom"
           text={lang === 'en'
-            ? 'New here? Start with Memory Set — memorize in 4 easy steps'
-            : '처음이라면 암기세트부터! 4단계로 차근차근 외워요'}
+            ? 'New here? Start with Memory Set — memorize in 4 easy steps.\nLong-press a card to see how it works.'
+            : '처음이라면 암기세트부터! 4단계로 차근차근 외워요\n카드를 길게 누르면 설명을 볼 수 있어요'}
         />
       )}
     </main>

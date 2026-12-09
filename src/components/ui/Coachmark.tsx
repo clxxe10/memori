@@ -173,6 +173,7 @@ export default function Coachmark({ id, targetRef, text, placement = 'bottom' }:
           fontSize: '15px',
           lineHeight: 1.45,
           wordBreak: 'keep-all',
+          whiteSpace: 'pre-line',
           color: textColor,
           paddingRight: '4px',
         }}>
