@@ -112,7 +112,7 @@ export default function SupportPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '24px' }}>
           {FAQ_LIST.map((item, i) => (
             <div key={i}
-              style={{ background: 'var(--color-surface)', borderRadius: '14px', border: '1px solid var(--color-border)', overflow: 'hidden' }}>
+              style={{ background: 'var(--color-surface)', borderRadius: '14px', border: 'var(--card-border)', overflow: 'hidden' }}>
               <div
                 onClick={() => setOpenFaq(openFaq === i ? null : i)}
                 style={{ padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer' }}
@@ -132,7 +132,7 @@ export default function SupportPage() {
         <p style={{ fontSize: '14px', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '12px' }}>{t.profile.contact}</p>
 
         {sent ? (
-          <div style={{ background: 'var(--color-surface)', borderRadius: '16px', padding: '32px 20px', textAlign: 'center', border: '1px solid var(--color-border)' }}>
+          <div style={{ background: 'var(--color-surface)', borderRadius: '16px', padding: '32px 20px', textAlign: 'center', border: 'var(--card-border)' }}>
             <div style={{ fontSize: '40px', marginBottom: '12px' }}>✅</div>
             <p style={{ fontSize: '16px', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '6px' }}>{lang === 'en' ? 'Inquiry received!' : '문의가 접수됐어요!'}</p>
             <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)' }}>
@@ -157,7 +157,7 @@ export default function SupportPage() {
                 style={{
                   width: '100%', height: '50px',
                   background: 'var(--color-surface)',
-                  border: '1px solid var(--color-border)',
+                  border: 'var(--card-border)',
                   borderRadius: '14px', padding: '0 16px',
                   fontSize: '16px', color: 'var(--color-text-primary)',
                   outline: 'none', boxSizing: 'border-box' as const,
@@ -177,7 +177,7 @@ export default function SupportPage() {
               value={content}
               onChange={e => setContent(e.target.value)}
               placeholder={lang === 'en' ? 'Describe your inquiry...' : '문의 내용을 입력해주세요...'}
-              style={{ width: '100%', height: '140px', background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: '14px', padding: '14px 16px', fontSize: '16px', color: 'var(--color-text-primary)', outline: 'none', resize: 'none' as const, boxSizing: 'border-box' as const, lineHeight: 1.6 }}
+              style={{ width: '100%', height: '140px', background: 'var(--color-surface)', border: 'var(--card-border)', borderRadius: '14px', padding: '14px 16px', fontSize: '16px', color: 'var(--color-text-primary)', outline: 'none', resize: 'none' as const, boxSizing: 'border-box' as const, lineHeight: 1.6 }}
             />
             </div>
             <button

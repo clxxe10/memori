@@ -16,6 +16,7 @@ import CenterModal from '@/components/ui/CenterModal'
 import { useIsDark } from '@/hooks/useIsDark'
 import { glassButtonSecondary } from '@/lib/glassModalStyles'
 import { attachDebouncedFocusRefresh } from '@/lib/focusRefresh'
+import { flatCardStyle } from '@/lib/cardStyles'
 import { shallowEqual } from '@/lib/shallowEqual'
 import { getTabCache, invalidateTabCache, setTabCache, tabCacheKey } from '@/lib/tabCache'
 
@@ -392,15 +393,9 @@ export default function HomePage() {
         {/* 복습 배너 카드 */}
         <div
           ref={reviewCardRef}
-          className="review-card-glass"
+          className="review-card-glass card"
           style={{
-          background: 'rgba(255,255,255,0.5)',
-          backdropFilter: 'blur(20px) saturate(180%)',
-          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-          borderRadius: '28px', padding: '36px 28px', marginBottom: '12px',
-          border: '0.5px solid rgba(255,255,255,0.4)',
-          borderTop: '1px solid rgba(255,255,255,0.6)',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.04)',
+          ...flatCardStyle({ borderRadius: '28px', padding: '36px 28px', marginBottom: '12px' }),
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px' }}>
             <div>
@@ -459,7 +454,7 @@ export default function HomePage() {
 
         {/* 통계 카드 2개 */}
         <div style={{ display: 'grid', gridTemplateColumns: bp === 'mobile' ? '1fr 1fr' : '1fr 1fr 1fr 1fr', gap: '8px', marginBottom: '12px' }}>
-          <div style={{ background: 'var(--color-surface)', borderRadius: '16px', padding: '14px', border: '1px solid var(--color-border)', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+          <div style={{ ...flatCardStyle({ borderRadius: '16px', padding: '14px' }) }}>
             <div style={{ width: '22px', height: '3px', background: 'var(--color-neutral)', borderRadius: '3px', marginBottom: '8px' }} />
             <p style={{ fontSize: '20px', fontWeight: 800, color: 'var(--color-text-primary)', letterSpacing: '-0.3px', margin: 0 }}>
               {animatedMasteredWords.toString()}
@@ -471,8 +466,7 @@ export default function HomePage() {
             type="button"
             onClick={openGoalModal}
             style={{
-              background: 'var(--color-surface)', borderRadius: '16px', padding: '14px',
-              border: '1px solid var(--color-border)', boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
+              ...flatCardStyle({ borderRadius: '16px', padding: '14px' }),
               textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit',
               display: 'flex', flexDirection: 'column', minHeight: '100%',
             }}
@@ -511,7 +505,7 @@ export default function HomePage() {
         </div>
 
         {/* 내 단어장 바로가기 */}
-        <div style={{ background: 'var(--color-surface)', borderRadius: '16px', padding: '14px 16px', border: '1px solid var(--color-border)', marginBottom: '12px', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+        <div style={{ ...flatCardStyle({ borderRadius: '16px', padding: '14px 16px', marginBottom: '12px' }) }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
             <p style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-text-primary)', margin: 0 }}>{t.home.myVocab}</p>
             <span
@@ -540,7 +534,7 @@ export default function HomePage() {
                     padding: '10px 12px',
                     background: 'var(--color-surface-2)',
                     borderRadius: '12px', cursor: 'pointer',
-                    border: '1px solid var(--color-border)',
+                    border: 'none',
                   }}
                 >
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -597,7 +591,7 @@ export default function HomePage() {
           ]
 
           return (
-            <div style={{ background: 'var(--color-surface)', borderRadius: '16px', padding: '14px 16px', border: '1px solid var(--color-border)', marginBottom: '12px', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+            <div style={{ ...flatCardStyle({ borderRadius: '16px', padding: '14px 16px', marginBottom: '12px' }) }}>
 
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                 <p style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-text-primary)', margin: 0 }}>{t.home.studyCalendar}</p>
@@ -661,7 +655,7 @@ export default function HomePage() {
                   <div
                     key={i}
                     className={`calendar-heat-${i}`}
-                    style={{ width: '12px', height: '12px', borderRadius: '3px', background: c, border: '1px solid var(--color-border)' }}
+                    style={{ width: '12px', height: '12px', borderRadius: '3px', background: c, border: 'var(--card-border)' }}
                   />
                 ))}
                 <span style={{ fontSize: '9px', color: 'var(--color-text-tertiary)' }}>{t.home.many}</span>
@@ -707,12 +701,9 @@ export default function HomePage() {
             }
           }}
           style={{
-            background: 'var(--color-surface)',
-            borderRadius: '16px', padding: '14px 16px',
-            border: '1px solid var(--color-border)',
+            ...flatCardStyle({ borderRadius: '16px', padding: '14px 16px', marginBottom: '12px' }),
             display: 'flex', alignItems: 'center', gap: '14px',
-            cursor: 'pointer', marginBottom: '12px',
-            boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
+            cursor: 'pointer',
           }}
         >
           <div style={{ flex: 1 }}>
@@ -727,12 +718,9 @@ export default function HomePage() {
         <div
           onClick={() => router.push('/study/pdf')}
           style={{
-            background: 'var(--color-surface)',
-            borderRadius: '16px', padding: '14px 16px',
-            border: '1px solid var(--color-border)',
+            ...flatCardStyle({ borderRadius: '16px', padding: '14px 16px', marginBottom: '12px' }),
             display: 'flex', alignItems: 'center', gap: '14px',
-            cursor: 'pointer', marginBottom: '12px',
-            boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
+            cursor: 'pointer',
           }}
         >
           <div style={{ flex: 1 }}>
@@ -746,7 +734,7 @@ export default function HomePage() {
 
         {/* 오늘의 단어 */}
         {todayWord && (
-          <div style={{ background: 'var(--color-surface)', borderRadius: '16px', padding: '14px 16px', borderTop: '1px solid var(--color-border)', borderRight: '1px solid var(--color-border)', borderBottom: '1px solid var(--color-border)', borderLeft: '3px solid var(--color-neutral)', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+          <div style={{ ...flatCardStyle({ borderRadius: '16px', padding: '14px 16px' }), borderLeft: '3px solid var(--color-neutral)' }}>
             <p style={{ fontSize: '11px', color: 'var(--color-text-secondary)', marginBottom: '6px', margin: '0 0 6px' }}>{t.home.todayWord}</p>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '3px' }}>
               <span style={{ fontSize: '18px', fontWeight: 800, color: 'var(--color-text-primary)' }}>{todayWord.word}</span>
@@ -782,7 +770,7 @@ export default function HomePage() {
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '4px' }}>
             <button onClick={() => { setShowSpeedSheet(false); router.push('/study/speed') }}
-              style={{ width: '100%', background: 'rgba(28,28,30,0.06)', borderRadius: '16px', padding: '14px 16px', border: '1.5px solid rgba(28,28,30,0.12)', display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', textAlign: 'left' as const }}>
+              style={{ width: '100%', ...flatCardStyle({ borderRadius: '16px', padding: '14px 16px' }), display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', textAlign: 'left' as const }}>
               <div style={{ width: '42px', height: '42px', borderRadius: '13px', background: 'rgba(28,28,30,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>📚</div>
               <div>
                 <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--color-text-primary)' }}>{t.study.allWords}</div>
@@ -793,7 +781,7 @@ export default function HomePage() {
               <button key={f.id}
                 onClick={() => { setShowSpeedSheet(false); router.push(`/study/speed?folderId=${f.id}`) }}
                 disabled={f.word_count === 0}
-                style={{ width: '100%', background: 'var(--color-surface)', borderRadius: '16px', padding: '14px 16px', border: '1px solid var(--color-border)', display: 'flex', alignItems: 'center', gap: '12px', cursor: f.word_count === 0 ? 'not-allowed' : 'pointer', textAlign: 'left' as const, opacity: f.word_count === 0 ? 0.4 : 1 }}>
+                style={{ width: '100%', ...flatCardStyle({ borderRadius: '16px', padding: '14px 16px' }), display: 'flex', alignItems: 'center', gap: '12px', cursor: f.word_count === 0 ? 'not-allowed' : 'pointer', textAlign: 'left' as const, opacity: f.word_count === 0 ? 0.4 : 1 }}>
                 <div style={{ width: '42px', height: '42px', borderRadius: '13px', background: f.color ? `${f.color}60` : 'rgba(28,28,30,0.07)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
                   {f.icon || '📚'}
                 </div>

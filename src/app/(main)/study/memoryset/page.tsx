@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { ChevronRight } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
+import { flatCardStyle } from '@/lib/cardStyles'
 
 interface Folder {
   id: string
@@ -74,14 +75,7 @@ export default function MemorySetPage() {
 
         {/* 학습 순서 안내 */}
         <div style={{
-          background: 'var(--vocab-card-bg)',
-          backdropFilter: 'blur(20px) saturate(180%)',
-          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-          borderRadius: '16px',
-          border: '0.5px solid var(--vocab-card-border)',
-          borderTop: '1px solid var(--vocab-card-border-top)',
-          padding: '16px 18px',
-          marginBottom: '20px',
+          ...flatCardStyle({ borderRadius: '16px', padding: '16px 18px', marginBottom: '20px' }),
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           gap: '8px', flexWrap: 'wrap' as const,
         }}>
@@ -133,13 +127,7 @@ export default function MemorySetPage() {
             {folders.map(folder => (
               <div key={folder.id} onClick={() => handleSelect(folder.id)}
                 style={{
-                  background: 'var(--vocab-card-bg)',
-                  backdropFilter: 'blur(20px) saturate(180%)',
-                  WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-                  borderRadius: '16px',
-                  border: '0.5px solid var(--vocab-card-border)',
-                  borderTop: '1px solid var(--vocab-card-border-top)',
-                  padding: '16px 18px',
+                  ...flatCardStyle({ borderRadius: '16px', padding: '16px 18px' }),
                   display: 'flex', alignItems: 'center', gap: '12px',
                   cursor: 'pointer',
                 }}

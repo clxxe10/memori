@@ -39,7 +39,7 @@ export function FolderSkeleton() {
   return (
     <div style={{
       background: 'var(--color-surface)', borderRadius: '16px',
-      padding: '14px 16px', border: '1px solid var(--color-border)',
+      padding: '14px 16px', border: 'var(--card-border)',
       display: 'flex', alignItems: 'center', gap: '12px',
     }}>
       <SkeletonBox width="44px" height="44px" radius="12px" />
@@ -55,7 +55,7 @@ export function WordSkeleton() {
   return (
     <div style={{
       background: 'var(--color-surface)', borderRadius: '14px',
-      padding: '12px 14px', border: '1px solid var(--color-border)',
+      padding: '12px 14px', border: 'var(--card-border)',
       display: 'flex', flexDirection: 'column', gap: '7px',
     }}>
       <SkeletonBox width="50%" height="15px" radius="6px" />

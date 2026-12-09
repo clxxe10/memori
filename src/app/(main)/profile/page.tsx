@@ -21,6 +21,7 @@ import { showToast } from '@/components/ui/Toast'
 import { useIsDark } from '@/hooks/useIsDark'
 import { useTranslation } from '@/lib/i18n'
 import { glassInputStyle } from '@/lib/glassModalStyles'
+import { flatCardStyle } from '@/lib/cardStyles'
 import { shallowEqual } from '@/lib/shallowEqual'
 import { clearAllTabCache, getTabCache, invalidateTabCache, setTabCache, tabCacheKey } from '@/lib/tabCache'
 
@@ -233,10 +234,8 @@ export default function ProfilePage() {
   }
 
   const groupCardStyle = {
-    background: 'var(--color-surface)',
-    borderRadius: '22px',
+    ...flatCardStyle({ borderRadius: '22px', marginBottom: '8px' }),
     overflow: 'hidden' as const,
-    marginBottom: '8px',
   }
 
   const menuRowStyle = (isLast = false) => ({

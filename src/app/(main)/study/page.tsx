@@ -13,6 +13,7 @@ import { showAlert } from '@/components/ui/AlertHost'
 import CenterModal from '@/components/ui/CenterModal'
 import { useIsDark } from '@/hooks/useIsDark'
 import { glassButtonSecondary } from '@/lib/glassModalStyles'
+import { flatCardStyle } from '@/lib/cardStyles'
 import { shallowEqual } from '@/lib/shallowEqual'
 import { getTabCache, setTabCache, tabCacheKey } from '@/lib/tabCache'
 
@@ -320,12 +321,8 @@ export default function StudyPage() {
             onClick={() => router.push('/study/memoryset')}
             role="button"
             style={{
+              ...flatCardStyle({ borderRadius: '20px', padding: '18px' }),
               width: '100%',
-              background: 'var(--memoryset-card-bg)',
-              borderRadius: '20px',
-              padding: '18px',
-              border: '1px solid var(--memoryset-card-border)',
-              boxShadow: 'var(--memoryset-card-shadow)',
               display: 'flex',
               alignItems: 'center',
               gap: '12px',
@@ -354,19 +351,12 @@ export default function StudyPage() {
               onClick={() => handleMode(mode.id)}
               role="button"
               style={{
+                ...flatCardStyle({ borderRadius: '18px', padding: '18px' }),
                 width: '100%',
-                background: 'var(--vocab-card-bg)',
-                backdropFilter: 'blur(20px) saturate(180%)',
-                WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-                borderRadius: '18px',
-                padding: '18px 18px',
-                border: '0.5px solid var(--vocab-card-border)',
-                borderTop: '1px solid var(--vocab-card-border-top)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '12px',
                 cursor: 'pointer',
-                boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
                 boxSizing: 'border-box',
                 position: 'relative',
               }}
@@ -495,7 +485,7 @@ export default function StudyPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '12px' }}>
             <button onClick={() => handleStart()}
               disabled={isStarting}
-              style={{ width: '100%', background: 'rgba(28,28,30,0.06)', borderRadius: '16px', padding: '14px 16px', border: '1.5px solid rgba(28,28,30,0.15)', display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', textAlign: 'left' as const, opacity: isStarting ? 0.5 : 1 }}>
+              style={{ width: '100%', ...flatCardStyle({ borderRadius: '16px', padding: '14px 16px' }), display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', textAlign: 'left' as const, opacity: isStarting ? 0.5 : 1 }}>
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--color-text-primary)' }}>
                   {selectedMode === 'review' ? (lang === 'en' ? 'Full Review' : '전체 복습') : t.study.allWords}
@@ -522,7 +512,7 @@ export default function StudyPage() {
                 <button key={folder.id}
                   onClick={() => (folder.word_count || 0) > 0 ? handleStart(folder.id) : undefined}
                   disabled={isStarting}
-                  style={{ width: '100%', background: 'var(--color-surface)', borderRadius: '16px', padding: '14px 16px', border: '1px solid var(--color-border)', display: 'flex', alignItems: 'center', gap: '12px', cursor: (folder.word_count || 0) === 0 ? 'not-allowed' : 'pointer', textAlign: 'left' as const, opacity: isStarting ? 0.5 : ((folder.word_count || 0) === 0 ? 0.4 : 1) }}>
+                  style={{ width: '100%', ...flatCardStyle({ borderRadius: '16px', padding: '14px 16px' }), display: 'flex', alignItems: 'center', gap: '12px', cursor: (folder.word_count || 0) === 0 ? 'not-allowed' : 'pointer', textAlign: 'left' as const, opacity: isStarting ? 0.5 : ((folder.word_count || 0) === 0 ? 0.4 : 1) }}>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--color-text-primary)' }}>{folder.name}</div>
                     <div style={{ fontSize: '12px', color: (folder.word_count || 0) === 0 ? '#E24B4A' : 'var(--color-text-secondary)', marginTop: '2px' }}>

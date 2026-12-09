@@ -288,7 +288,7 @@ function ReviewContent() {
 
         {mode === 'flashcard' && (
           <>
-            <div onClick={() => setFlipped(f => !f)} style={{ flex: 1, minHeight: 0, background: 'var(--color-surface)', borderRadius: '24px', boxShadow: '0 8px 40px rgba(0,0,0,0.09)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '20px', marginBottom: '14px', position: 'relative', cursor: 'pointer', textAlign: 'center', border: flipped ? '2px solid rgba(28,28,30,0.10)' : '2px solid transparent' }}>
+            <div onClick={() => setFlipped(f => !f)} style={{ flex: 1, minHeight: 0, background: 'var(--card-bg)', borderRadius: '24px', boxShadow: 'var(--card-shadow)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '20px', marginBottom: '14px', position: 'relative', cursor: 'pointer', textAlign: 'center', border: flipped ? '2px solid rgba(28,28,30,0.10)' : '2px solid transparent' }}>
               <button onClick={e => { e.stopPropagation(); handleSpeak(word.word) }} style={{ position: 'absolute', top: '14px', left: '14px', width: '30px', height: '30px', borderRadius: '50%', background: 'var(--color-surface-2)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Volume2 size={14} color="var(--color-text-secondary)" />
               </button>
@@ -317,7 +317,7 @@ function ReviewContent() {
 
         {mode === 'quiz' && (
           <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-            <div style={{ background: 'var(--color-surface)', borderRadius: '20px', boxShadow: '0 4px 20px rgba(0,0,0,0.09)', padding: '24px 20px', textAlign: 'center', marginBottom: '16px', flexShrink: 0 }}>
+            <div style={{ background: 'var(--card-bg)', borderRadius: '20px', boxShadow: 'var(--card-shadow)', padding: '24px 20px', textAlign: 'center', marginBottom: '16px', flexShrink: 0 }}>
               <button onClick={() => handleSpeak(word.word)} style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'var(--color-surface-2)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
                 <Volume2 size={15} color="var(--color-text-secondary)" />
               </button>
@@ -344,7 +344,7 @@ function ReviewContent() {
 
         {mode === 'typing' && (
           <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-evenly', overflowY: 'auto' }}>
-            <div style={{ background: 'var(--color-surface)', borderRadius: '20px', boxShadow: '0 4px 20px rgba(0,0,0,0.09)', padding: '24px 20px', textAlign: 'center', marginBottom: '20px' }}>
+            <div style={{ background: 'var(--card-bg)', borderRadius: '20px', boxShadow: 'var(--card-shadow)', padding: '24px 20px', textAlign: 'center', marginBottom: '20px' }}>
               <div style={{ fontSize: '13px', color: 'var(--color-text-secondary)', marginBottom: '8px' }}>{t.study.typeWord}</div>
               <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--color-text-primary)', marginBottom: '6px' }}>{word.meaning}</div>
               {word.part_of_speech && <span style={{ background: posStyle.bg, color: posStyle.color, borderRadius: '6px', padding: '2px 8px', fontSize: '11px', fontWeight: 600 }}>{word.part_of_speech}</span>}

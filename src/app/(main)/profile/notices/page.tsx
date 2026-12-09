@@ -38,7 +38,7 @@ export default function NoticesPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {NOTICES.map(notice => (
             <div key={notice.id}
-              style={{ background: 'var(--color-surface)', borderRadius: '16px', border: '1px solid var(--color-border)', overflow: 'hidden' }}>
+              style={{ background: 'var(--color-surface)', borderRadius: '16px', border: 'var(--card-border)', overflow: 'hidden' }}>
               <div
                 onClick={() => setOpenNotice(openNotice === notice.id ? null : notice.id)}
                 style={{ padding: '16px', display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}

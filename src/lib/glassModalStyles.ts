@@ -10,11 +10,9 @@ export function glassBorder(_isDark: boolean): string {
   return 'none'
 }
 
-/** Soft outer shadow only — no inset highlight */
+/** Flat card-aligned shadow (dark: none) */
 export function glassShadow(isDark = false): string {
-  return isDark
-    ? '0 12px 32px rgba(0,0,0,0.4)'
-    : '0 12px 32px rgba(0,0,0,0.12)'
+  return isDark ? 'none' : '0 1px 3px rgba(0,0,0,0.06)'
 }
 
 /** @deprecated blur removed — returns empty for compatibility */

@@ -126,7 +126,7 @@ export default function ProfileEditPage() {
   const inputStyle = {
     width: '100%', height: '52px',
     background: 'var(--color-surface-2)',
-    border: '1px solid var(--color-border)',
+    border: 'var(--card-border)',
     borderRadius: '14px', padding: '0 16px',
     fontSize: '16px', color: 'var(--color-text-primary)',
     outline: 'none', boxSizing: 'border-box' as const,

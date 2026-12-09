@@ -122,13 +122,9 @@ export default function PremiumPage() {
               width: 36, height: 36, borderRadius: '50%',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               cursor: 'pointer', padding: 0,
-              background: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.6)',
-              backdropFilter: isDark ? undefined : 'blur(20px)',
-              WebkitBackdropFilter: isDark ? undefined : 'blur(20px)',
-              border: isDark ? '0.5px solid rgba(255,255,255,0.12)' : '0.5px solid rgba(0,0,0,0.06)',
-              boxShadow: isDark
-                ? 'inset 0 1px 0 rgba(255,255,255,0.18)'
-                : 'inset 0 1px 0 rgba(255,255,255,0.8), 0 4px 12px rgba(0,0,0,0.08)',
+              background: 'var(--card-bg)',
+              border: 'var(--card-border)',
+              boxShadow: 'var(--card-shadow)',
             }}
           >
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
@@ -167,8 +163,9 @@ export default function PremiumPage() {
             <div style={{
               marginTop: 8, padding: '5px 11px', borderRadius: 9999,
               fontWeight: 600, fontSize: 13,
-              background: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.7)',
-              border: isDark ? '0.5px solid rgba(255,255,255,0.12)' : '0.5px solid rgba(0,0,0,0.06)',
+              background: 'var(--card-bg)',
+              border: 'var(--card-border)',
+              boxShadow: 'var(--card-shadow)',
               color: isDark ? '#FFFFFF' : '#1C1C1E',
             }}>
               연간 플랜이면 <span style={{ fontWeight: 800 }}>3개월 무료</span>
@@ -177,10 +174,9 @@ export default function PremiumPage() {
 
           <div style={{
             marginTop: 12, borderRadius: 22, padding: '4px 16px',
-            backdropFilter: 'blur(30px)', WebkitBackdropFilter: 'blur(30px)',
-            background: isDark ? 'rgba(28,28,30,0.72)' : 'rgba(255,255,255,0.72)',
-            border: isDark ? '0.5px solid rgba(255,255,255,0.1)' : '0.5px solid rgba(0,0,0,0.06)',
-            boxShadow: isDark ? 'inset 0 1px 0 rgba(255,255,255,0.08)' : '0 8px 24px rgba(0,0,0,0.06)',
+            background: 'var(--card-bg)',
+            border: 'var(--card-border)',
+            boxShadow: 'var(--card-shadow)',
           }}>
             {benefits.map((item, i) => {
               const Icon = item.icon
@@ -216,8 +212,8 @@ export default function PremiumPage() {
             style={{
               position: 'relative', borderRadius: 22, padding: '16px 16px 14px', cursor: 'pointer',
               border: `2px solid ${selectedPlan === 'yearly' ? selectedBorder : idleBorder}`,
-              background: isDark ? '#1C1C1E' : '#FFFFFF',
-              boxShadow: isDark ? '0 8px 24px rgba(0,0,0,0.4)' : '0 8px 24px rgba(0,0,0,0.08)',
+              background: 'var(--card-bg)',
+              boxShadow: 'var(--card-shadow)',
               transition: '200ms',
             }}
           >
@@ -253,7 +249,8 @@ export default function PremiumPage() {
               borderRadius: 18, padding: '12px 16px', cursor: 'pointer',
               display: 'flex', alignItems: 'center', gap: 12,
               border: `2px solid ${selectedPlan === 'monthly' ? selectedBorder : idleBorder}`,
-              background: isDark ? 'rgba(28,28,30,0.8)' : 'rgba(255,255,255,0.8)',
+              background: 'var(--card-bg)',
+              boxShadow: 'var(--card-shadow)',
               transition: '200ms',
             }}
           >
@@ -269,11 +266,9 @@ export default function PremiumPage() {
             style={{
               height: 52, borderRadius: 9999, marginTop: 4, border: 'none', cursor: 'pointer',
               fontWeight: 700, fontSize: 17,
-              background: isDark ? 'linear-gradient(180deg,#FFFFFF,#C7C7CC)' : 'linear-gradient(180deg,#3A3A3C,#000000)',
+              background: isDark ? '#FFFFFF' : '#1C1C1E',
               color: isDark ? '#000000' : '#FFFFFF',
-              boxShadow: isDark
-                ? 'inset 0 1px 0 rgba(255,255,255,0.9), 0 12px 32px rgba(255,255,255,0.14)'
-                : 'inset 0 1px 0 rgba(255,255,255,0.28), 0 12px 28px rgba(0,0,0,0.28)',
+              boxShadow: 'var(--card-shadow)',
             }}
           >
             Memori+ 시작하기

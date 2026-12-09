@@ -425,15 +425,15 @@ function FlashcardContent() {
               position: 'absolute',
               top: 0, bottom: 0,
               left: '28px', right: '28px',
-              background: 'var(--color-surface)',
+              background: 'var(--card-bg)',
               borderRadius: '24px',
-              boxShadow: '0 8px 40px rgba(0,0,0,0.09)',
+              boxShadow: 'var(--card-shadow)',
               display: 'flex', flexDirection: 'column',
               alignItems: 'center', justifyContent: 'center',
               padding: '20px 16px',
               cursor: 'pointer',
               textAlign: 'center',
-              border: flipped ? '2px solid rgba(28,28,30,0.10)' : '2px solid transparent',
+              border: flipped ? '2px solid var(--color-border)' : '2px solid transparent',
               overflow: 'hidden',
               transform: exitDirection === 'left'
                 ? 'translateX(-150%) rotate(-20deg)'

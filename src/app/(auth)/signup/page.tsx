@@ -264,7 +264,7 @@ export default function SignupPage() {
             height: '52px',
             background: 'var(--color-surface)',
             color: 'var(--color-text-primary)',
-            border: '1px solid var(--color-border)',
+            border: 'var(--card-border)',
             borderRadius: '9999px',
             fontSize: '15px',
             fontWeight: 600,

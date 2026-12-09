@@ -3,14 +3,14 @@
 @tailwind utilities;
 
 :root {
-  --color-bg: #FEFEFE;
+  --color-bg: #F2F2F7;
   --color-surface: #FFFFFF;
-  --color-surface-2: #F7F8FC;
+  --color-surface-2: #EBEBF0;
   --color-text-primary: #1C1C1E;
   --color-text-secondary: #8E8E93;
   --color-text-tertiary: #AEAEB2;
-  --color-track: #EFEFEF;
-  --color-border: rgba(0, 0, 0, 0.08);
+  --color-track: #E5E5EA;
+  --color-border: rgba(0, 0, 0, 0.06);
   --color-my: #1C1C1E;
   --color-my-rgb: 28, 28, 30;
   --color-my-light: rgba(28, 28, 30, 0.08);
@@ -25,12 +25,16 @@
   --color-incorrect-bg: rgba(255, 59, 48, 0.12);
   --premium-bg: linear-gradient(180deg, #FFFFFF 0%, #E5E5D8 50%, #CDCDC0 100%);
   --color-tab-active: rgba(120,120,128,0.16);
-  --vocab-card-bg: rgba(255,255,255,0.5);
-  --vocab-card-border: rgba(255,255,255,0.4);
-  --vocab-card-border-top: rgba(255,255,255,0.6);
+  /* Flat cards (TabBar excluded) */
+  --card-bg: #FFFFFF;
+  --card-border: none;
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --vocab-card-bg: #FFFFFF;
+  --vocab-card-border: transparent;
+  --vocab-card-border-top: transparent;
   --memoryset-card-bg: #FFFFFF;
-  --memoryset-card-border: rgba(0, 0, 0, 0.06);
-  --memoryset-card-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  --memoryset-card-border: none;
+  --memoryset-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   --memoryset-badge-bg: #1C1C1E;
   --memoryset-badge-color: #FFFFFF;
 
@@ -62,11 +66,14 @@
   --color-incorrect-bg: rgba(255, 138, 128, 0.16);
   --premium-bg: linear-gradient(180deg, #2A2A2A 0%, #0E0E0E 50%, #000000 100%);
   --color-tab-active: rgba(120,120,128,0.28);
-  --vocab-card-bg: rgba(30,30,30,0.5);
-  --vocab-card-border: rgba(255,255,255,0.1);
-  --vocab-card-border-top: rgba(255,255,255,0.15);
-  --memoryset-card-bg: #2C2C2E;
-  --memoryset-card-border: rgba(255, 255, 255, 0.08);
+  --card-bg: #1C1C1E;
+  --card-border: 1px solid rgba(255, 255, 255, 0.06);
+  --card-shadow: none;
+  --vocab-card-bg: #1C1C1E;
+  --vocab-card-border: rgba(255, 255, 255, 0.06);
+  --vocab-card-border-top: rgba(255, 255, 255, 0.06);
+  --memoryset-card-bg: #1C1C1E;
+  --memoryset-card-border: 1px solid rgba(255, 255, 255, 0.06);
   --memoryset-card-shadow: none;
   --memoryset-badge-bg: #FFFFFF;
   --memoryset-badge-color: #1C1C1E;
@@ -208,11 +215,15 @@ textarea {
 }
 
 /* Flat surfaces (legacy class name kept for existing markup) */
-.glass-surface {
-  background: #FFFFFF;
-}
-.dark .glass-surface {
-  background: #1C1C1E;
+.glass-surface,
+.card,
+.review-card-glass,
+.vocab-folder-glass {
+  background: var(--card-bg);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 @keyframes pageIn {
@@ -223,16 +234,11 @@ textarea {
   animation: pageIn 0.2s ease-out forwards;
 }
 
+/* TabBar glass — keep intentional; do not flatten */
 .dark .tab-bar-container {
   background: rgba(30,30,30,0.4) !important;
   border-color: rgba(255,255,255,0.12) !important;
   box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08) !important;
-}
-
-.dark .review-card-glass {
-  background: rgba(30,30,30,0.5) !important;
-  border-color: rgba(255,255,255,0.1) !important;
-  border-top-color: rgba(255,255,255,0.15) !important;
 }
 
 .calendar-heat-0 { background: rgba(120, 120, 128, 0.12); }
@@ -263,10 +269,10 @@ textarea {
 }
 
 .segment-item.selected {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 3px 8px rgba(0, 0, 0, 0.08);
+  background: #FFFFFF;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   border-radius: 9999px;
   color: #1C1C1E;
   font-weight: 700;
@@ -277,8 +283,8 @@ textarea {
 }
 
 .dark .segment-item.selected {
-  background: rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 3px 8px rgba(0, 0, 0, 0.25);
+  background: #2C2C2E;
+  box-shadow: none;
   color: #FFFFFF;
 }
 
@@ -296,10 +302,10 @@ textarea {
 }
 
 .filter-tab.selected {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 3px 8px rgba(0, 0, 0, 0.08);
+  background: #FFFFFF;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   border-radius: 9999px;
   color: #1C1C1E;
   font-weight: 700;
@@ -311,8 +317,8 @@ textarea {
 }
 
 .dark .filter-tab.selected {
-  background: rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 3px 8px rgba(0, 0, 0, 0.25);
+  background: #2C2C2E;
+  box-shadow: none;
   color: #FFFFFF;
 }
 
@@ -512,18 +518,18 @@ textarea {
   gap: 10px;
   padding: 10px 12px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  border: 0.5px solid rgba(255, 255, 255, 0.45);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  background: var(--card-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
   box-sizing: border-box;
 }
 
 .dark .detail-bottom-bar {
-  background: rgba(28, 28, 30, 0.78);
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  background: var(--card-bg);
+  border: var(--card-border);
+  box-shadow: none;
 }
 
 .icon-pill {

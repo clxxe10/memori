@@ -108,7 +108,7 @@ function BlinkContent() {
         {/* 단어/뜻 토글 */}
         <div style={{
           display: 'flex', background: 'var(--color-surface)',
-          border: '1px solid var(--color-border)',
+          border: 'var(--card-border)',
           borderRadius: '20px', padding: '3px', gap: '2px',
         }}>
           {(['word', 'meaning'] as const).map(mode => (
@@ -129,7 +129,7 @@ function BlinkContent() {
           value={speed}
           onChange={e => setSpeed(Number(e.target.value))}
           style={{
-            background: 'var(--color-surface)', border: '1px solid var(--color-border)',
+            background: 'var(--color-surface)', border: 'var(--card-border)',
             borderRadius: '12px', padding: '6px 10px',
             fontSize: '16px', color: 'var(--color-text-primary)', cursor: 'pointer',
           }}
@@ -150,7 +150,7 @@ function BlinkContent() {
             minHeight: '280px',
             background: 'var(--color-surface)',
             borderRadius: '24px',
-            border: '1px solid var(--color-border)',
+            border: 'var(--card-border)',
             display: 'flex', flexDirection: 'column',
             alignItems: 'center', justifyContent: 'center',
             padding: '60px 40px', gap: '16px',
@@ -195,7 +195,7 @@ function BlinkContent() {
           setShowBack(false)
         }} style={{
           width: '44px', height: '44px', borderRadius: '50%',
-          background: 'var(--color-surface)', border: '1px solid var(--color-border)',
+          background: 'var(--color-surface)', border: 'var(--card-border)',
           cursor: 'pointer', fontSize: '18px', color: 'var(--color-text-primary)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>←</button>
@@ -215,7 +215,7 @@ function BlinkContent() {
           setShowBack(false)
         }} style={{
           width: '44px', height: '44px', borderRadius: '50%',
-          background: 'var(--color-surface)', border: '1px solid var(--color-border)',
+          background: 'var(--color-surface)', border: 'var(--card-border)',
           cursor: 'pointer', fontSize: '18px', color: 'var(--color-text-primary)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>→</button>

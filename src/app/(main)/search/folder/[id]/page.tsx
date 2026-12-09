@@ -463,7 +463,7 @@ export default function PublicFolderPage() {
         </div>
 
         {/* 단어장 정보 카드 */}
-        <div style={{ background: 'var(--color-surface)', borderRadius: '20px', padding: '16px', border: '1px solid var(--color-border)', boxShadow: '0 2px 12px rgba(0,0,0,0.06)', marginBottom: '16px' }}>
+        <div style={{ background: 'var(--card-bg)', borderRadius: '20px', padding: '16px', border: 'var(--card-border)', boxShadow: 'var(--card-shadow)', marginBottom: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: '13px', color: 'var(--color-text-secondary)', marginBottom: '3px' }}>
@@ -493,7 +493,7 @@ export default function PublicFolderPage() {
         </p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '20px' }}>
           {words.map(word => (
-            <div key={word.id} style={{ background: 'var(--color-surface)', borderRadius: '12px', padding: '12px 14px', border: '1px solid var(--color-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div key={word.id} style={{ background: 'var(--card-bg)', borderRadius: '12px', padding: '12px 14px', border: 'var(--card-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
                 <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--color-text-primary)' }}>{word.word}</span>
                 {word.part_of_speech && (
@@ -636,7 +636,7 @@ export default function PublicFolderPage() {
                 style={{
                   flex: 1, height: '46px',
                   background: 'var(--color-surface-2)',
-                  border: '1px solid var(--color-border)',
+                  border: 'var(--card-border)',
                   borderRadius: '14px', padding: '0 16px',
                   fontSize: '16px', color: 'var(--color-text-primary)',
                   outline: 'none', boxSizing: 'border-box',

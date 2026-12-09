@@ -38,6 +38,7 @@ import {
   glassInputStyle,
   glassSheetTitleStyle,
 } from '@/lib/glassModalStyles'
+import { flatCardStyle, flatFabStyle, flatSearchStyle } from '@/lib/cardStyles'
 import { attachDebouncedFocusRefresh } from '@/lib/focusRefresh'
 import { shallowEqual } from '@/lib/shallowEqual'
 import { getTabCache, invalidateTabCache, setTabCache, tabCacheKey } from '@/lib/tabCache'
@@ -336,18 +337,7 @@ export default function VocabularyPage() {
           <p style={{ fontSize: '14px', color: 'var(--color-text-secondary)', margin: 0 }}>{lang === 'en' ? `${folders.length} vocabularies` : `${folders.length}개의 폴더`}</p>
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            background: 'var(--color-surface)',
-            border: '1px solid var(--color-border)',
-            borderRadius: '14px',
-            padding: '11px 14px',
-            marginBottom: '16px',
-          }}
-        >
+        <div style={flatSearchStyle()}>
           <Search size={16} color="var(--color-text-tertiary)" />
           <input
             type="text"
@@ -394,14 +384,7 @@ export default function VocabularyPage() {
                   className="vocab-folder-glass"
                   onClick={() => router.push(`/vocabulary/${folder.id}`)}
                   style={{
-                    background: 'var(--vocab-card-bg)',
-                    backdropFilter: 'blur(20px) saturate(180%)',
-                    WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-                    borderRadius: '18px',
-                    padding: '14px 16px',
-                    border: '0.5px solid var(--vocab-card-border)',
-                    borderTop: '1px solid var(--vocab-card-border-top)',
-                    boxShadow: '0 2px 12px rgba(0,0,0,0.09)',
+                    ...flatCardStyle({ borderRadius: '18px', padding: '14px 16px' }),
                     display: 'flex',
                     alignItems: 'center',
                     gap: '12px',
@@ -444,25 +427,7 @@ export default function VocabularyPage() {
       <button
         ref={addButtonRef}
         onClick={() => setShowModal(true)}
-        style={{
-          position: 'fixed',
-          bottom: '105px',
-          right: '24px',
-          width: '52px',
-          height: '52px',
-          borderRadius: '50%',
-          background: 'var(--vocab-card-bg)',
-          backdropFilter: 'blur(20px) saturate(180%)',
-          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-          border: '0.5px solid var(--vocab-card-border)',
-          borderTop: '1px solid var(--vocab-card-border-top)',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
-          zIndex: 'var(--z-tab)' as unknown as number,
-        }}
+        style={flatFabStyle()}
       >
         <Plus size={22} color="var(--color-text-primary)" />
       </button>

@@ -159,7 +159,7 @@ function ListeningContent() {
         </div>
 
         <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-evenly', gap: '20px', overflowY: 'auto' }}>
-          <div style={{ background: 'var(--color-surface)', borderRadius: '20px', boxShadow: '0 4px 20px rgba(0,0,0,0.09)', padding: '40px 20px', textAlign: 'center' }}>
+          <div style={{ background: 'var(--card-bg)', borderRadius: '20px', boxShadow: 'var(--card-shadow)', padding: '40px 20px', textAlign: 'center' }}>
             <div style={{ fontSize: '13px', color: 'var(--color-text-secondary)', marginBottom: '20px' }}>{t.study.typeHere}</div>
             <div onClick={handleSpeak} style={{ width: '72px', height: '72px', borderRadius: '50%', background: 'rgba(28,28,30,0.07)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', cursor: 'pointer' }}>
               <Volume2 size={30} color="var(--color-text-primary)" />

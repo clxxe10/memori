@@ -17,6 +17,7 @@ import { ADMOB_REWARD_PHOTO_EXTRACT } from '@/lib/adConfig'
 import { showRewardAd } from '@/lib/rewardAd'
 import CenterModal from '@/components/ui/CenterModal'
 import { useIsDark } from '@/hooks/useIsDark'
+import { flatCardStyle } from '@/lib/cardStyles'
 import {
   glassButtonPrimary,
   glassButtonSecondary,
@@ -375,13 +376,7 @@ export default function CameraPage() {
             </button>
           </div>
           <div style={{
-            marginTop: '16px',
-            padding: '14px 16px',
-            background: 'var(--vocab-card-bg)',
-            backdropFilter: 'blur(20px) saturate(180%)',
-            WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-            borderRadius: '14px',
-            border: '0.5px solid var(--vocab-card-border)',
+            ...flatCardStyle({ borderRadius: '14px', padding: '14px 16px', marginTop: '16px' }),
           }}>
             <p style={{ fontSize: '12px', fontWeight: 700, color: 'var(--color-text-secondary)', marginBottom: '6px' }}>
               {t.vocab.aiTip}
@@ -480,7 +475,7 @@ export default function CameraPage() {
                   style={{
                     width: '100%', height: '44px',
                     background: 'var(--color-surface-2)',
-                    border: '1px solid var(--color-border)',
+                    border: 'var(--card-border)',
                     borderRadius: '12px',
                     fontSize: '13px', fontWeight: 600,
                     color: 'var(--color-text-primary)',

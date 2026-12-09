@@ -235,7 +235,7 @@ function QuizContent() {
           <div style={{ height: '4px', background: 'var(--color-neutral)', borderRadius: '4px', width: `${progress}%`, transition: 'width 0.3s ease' }} />
         </div>
 
-        <div style={{ background: 'var(--color-surface)', borderRadius: '20px', boxShadow: '0 4px 20px rgba(0,0,0,0.09)', padding: '24px 20px', textAlign: 'center', marginBottom: '0', flexShrink: 0, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+        <div style={{ background: 'var(--card-bg)', borderRadius: '20px', boxShadow: 'var(--card-shadow)', padding: '24px 20px', textAlign: 'center', marginBottom: '0', flexShrink: 0, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
           <button onClick={() => handleSpeak(word.word)} style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'var(--color-surface-2)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
             <Volume2 size={15} color="var(--color-text-secondary)" />
           </button>
@@ -258,7 +258,7 @@ function QuizContent() {
             if (selectedOption !== null && !isSelected && isCorrect) { bg = 'var(--color-correct-bg)'; border = '1.5px solid var(--color-correct)'; color = 'var(--color-correct)' }
             return (
               <button key={i} onClick={() => handleSelect(opt, i)}
-                style={{ width: '100%', padding: '16px', background: bg, border, borderRadius: '14px', fontSize: '15px', color, fontWeight: 500, textAlign: 'left' as const, cursor: 'pointer', transition: 'all 0.15s', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                style={{ width: '100%', padding: '16px', background: bg, border, borderRadius: '14px', fontSize: '15px', color, fontWeight: 500, textAlign: 'left' as const, cursor: 'pointer', transition: 'all 0.15s', boxShadow: 'var(--card-shadow)' }}>
                 <span style={{ fontWeight: 700, marginRight: '8px' }}>{['①','②','③','④'][i]}</span>{opt}
               </button>
             )

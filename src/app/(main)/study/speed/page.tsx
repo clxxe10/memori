@@ -520,7 +520,7 @@ function SpeedContent() {
             { icon: '🔥', text: t.study.combo },
             { icon: '⚡', text: t.study.stage },
           ].map((item, i) => (
-            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'var(--color-surface)', borderRadius: '14px', padding: '12px 16px', border: '1px solid var(--color-border)', textAlign: 'left' }}>
+            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'var(--color-surface)', borderRadius: '14px', padding: '12px 16px', border: 'var(--card-border)', textAlign: 'left' }}>
               <span style={{ fontSize: '20px' }}>{item.icon}</span>
               <span style={{ fontSize: '14px', color: 'var(--color-text-primary)', fontWeight: 500 }}>{item.text}</span>
             </div>
@@ -547,7 +547,7 @@ function SpeedContent() {
         <h1 style={{ fontSize: '24px', fontWeight: 900, color: 'var(--color-text-primary)', marginBottom: '20px' }}>
           {lives > 0 ? t.study.complete2 : t.study.gameOver}
         </h1>
-        <div style={{ background: 'var(--color-surface)', borderRadius: '20px', padding: '20px', border: '1px solid var(--color-border)', marginBottom: '16px' }}>
+        <div style={{ background: 'var(--color-surface)', borderRadius: '20px', padding: '20px', border: 'var(--card-border)', marginBottom: '16px' }}>
           <div style={{ fontSize: '42px', fontWeight: 900, color: 'var(--color-neutral)', letterSpacing: '-1px', marginBottom: '4px' }}>{score.toLocaleString()}</div>
           <div style={{ fontSize: '12px', color: 'var(--color-text-secondary)', fontWeight: 600, letterSpacing: '1px' }}>TOTAL SCORE</div>
         </div>
@@ -568,7 +568,7 @@ function SpeedContent() {
             { val: missed, lbl: t.study.miss, color: 'var(--color-incorrect)' },
             { val: `x${maxCombo}`, lbl: t.study.bestCombo, color: '#FFB800' },
           ].map((s, i) => (
-            <div key={i} style={{ background: 'var(--color-surface)', borderRadius: '14px', padding: '12px 8px', border: '1px solid var(--color-border)', textAlign: 'center' }}>
+            <div key={i} style={{ background: 'var(--color-surface)', borderRadius: '14px', padding: '12px 8px', border: 'var(--card-border)', textAlign: 'center' }}>
               <div style={{ fontSize: '20px', fontWeight: 900, color: s.color }}>{s.val}</div>
               <div style={{ fontSize: '10px', color: 'var(--color-text-secondary)', marginTop: '3px' }}>{s.lbl}</div>
             </div>
@@ -607,7 +607,7 @@ function SpeedContent() {
                   justifyContent: 'space-between',
                   background: 'var(--color-surface)',
                   borderRadius: '12px', padding: '10px 14px',
-                  border: '1px solid var(--color-border)',
+                  border: 'var(--card-border)',
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span style={{
@@ -682,7 +682,7 @@ function SpeedContent() {
         flex: 1, position: 'relative', margin: '0 16px 8px',
         borderRadius: '20px',
         background: 'var(--color-surface)',
-        border: '1px solid var(--color-border)',
+        border: 'var(--card-border)',
         overflow: 'hidden',
       }}>
         {combo > 1 && (
@@ -819,7 +819,7 @@ function SpeedContent() {
             alignSelf: 'stretch',
             height: '44px',
             borderRadius: '12px',
-            border: '1px solid var(--color-border)',
+            border: 'var(--card-border)',
             padding: '0 14px',
             fontSize: '16px',
             background: 'var(--color-surface)',

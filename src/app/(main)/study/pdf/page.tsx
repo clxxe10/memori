@@ -305,10 +305,10 @@ export default function PDFPage() {
                 key={folder.id}
                 onClick={() => handleFolderSelect(folder)}
                 style={{
-                  background: 'var(--color-surface)', borderRadius: '16px', padding: '14px 16px',
-                  border: '1px solid var(--color-border)',
+                  background: 'var(--card-bg)', borderRadius: '16px', padding: '14px 16px',
+                  border: 'var(--card-border)',
                   display: 'flex', alignItems: 'center', gap: '12px',
-                  cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+                  cursor: 'pointer', boxShadow: 'var(--card-shadow)',
                 }}
               >
                 <span style={{ flex: 1, fontSize: '15px', fontWeight: 700, color: 'var(--color-text-primary)' }}>{folder.name}</span>
@@ -381,7 +381,7 @@ export default function PDFPage() {
                   key={word.id}
                   onClick={() => toggleWord(word.id)}
                   style={{
-                    background: 'var(--color-surface)', borderRadius: '12px', padding: '12px 14px',
+                    background: 'var(--card-bg)', borderRadius: '12px', padding: '12px 14px',
                     border: `1.5px solid ${word.selected ? 'var(--color-neutral)' : 'var(--color-border)'}`,
                     display: 'flex', alignItems: 'center', gap: '12px',
                     cursor: 'pointer',
@@ -428,11 +428,11 @@ export default function PDFPage() {
         {/* STEP 3: 미리보기 */}
         {step === 'preview' && (
           <div key={step} style={{ animation: 'pageFadeIn 0.25s ease both' }}>
-            <div style={{ background: 'var(--color-surface)', borderRadius: '16px', padding: '16px', border: '1px solid var(--color-border)', marginBottom: '16px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
+            <div style={{ background: 'var(--card-bg)', borderRadius: '16px', padding: '16px', border: 'var(--card-border)', marginBottom: '16px', boxShadow: 'var(--card-shadow)' }}>
               <p style={{ fontSize: '14px', fontWeight: 700, color: 'var(--color-text-primary)', textAlign: 'center', marginBottom: '12px' }}>
                 {selectedFolder?.name}
               </p>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0', border: '1px solid var(--color-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0', border: 'var(--card-border)' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '24px 1fr 1fr', borderRight: '1px solid var(--color-border)' }}>
                   <div style={{ padding: '4px 0', textAlign: 'center', fontSize: '9px', fontWeight: 700, color: 'var(--color-text-primary)', borderBottom: '1px solid var(--color-border)', background: 'var(--color-surface-2)' }}>#</div>
                   <div style={{ padding: '4px 6px', fontSize: '9px', fontWeight: 700, color: 'var(--color-text-primary)', borderBottom: '1px solid var(--color-border)', borderLeft: '1px solid var(--color-border)', background: 'var(--color-surface-2)' }}>{colLabels.left}</div>

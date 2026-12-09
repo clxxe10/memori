@@ -56,6 +56,7 @@ import { FolderSkeleton } from '@/components/ui/Skeleton'
 import PullToRefresh from '@/components/ui/PullToRefresh'
 import Coachmark from '@/components/ui/Coachmark'
 import { showAlert } from '@/components/ui/AlertHost'
+import { flatCardStyle, flatSearchStyle } from '@/lib/cardStyles'
 import { invalidateTabCache } from '@/lib/tabCache'
 
 type PublicFolder = {
@@ -275,12 +276,8 @@ function SearchPageContent() {
         {/* 검색창 */}
         <div
           ref={searchInputRef}
-          style={{
-          display: 'flex', alignItems: 'center', gap: '8px',
-          background: 'var(--color-surface)', border: '1.5px solid var(--color-border)',
-          borderRadius: '14px', padding: '11px 14px', marginBottom: '12px',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
-        }}>
+          style={flatSearchStyle({ marginBottom: '12px' })}
+        >
           <Search size={16} color="var(--color-text-tertiary)" />
           <input
             type="text"
@@ -370,9 +367,7 @@ function SearchPageContent() {
                     key={folder.id}
                     onClick={() => router.push(`/search/folder/${folder.id}`)}
                     style={{
-                      background: 'var(--color-surface)', borderRadius: '18px', padding: '14px 16px',
-                      border: '1px solid var(--color-border)',
-                      boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
+                      ...flatCardStyle({ borderRadius: '18px', padding: '14px 16px' }),
                       cursor: 'pointer',
                     }}
                   >
@@ -396,7 +391,7 @@ function SearchPageContent() {
                               color: 'var(--color-text-secondary)',
                               background: 'var(--color-surface-2)',
                               borderRadius: '6px', padding: '1px 6px',
-                              border: '1px solid var(--color-border)',
+                              border: 'var(--card-border)',
                               flexShrink: 0,
                             }}>
                               {folder.language}
