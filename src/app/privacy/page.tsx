@@ -245,9 +245,8 @@ export default function PrivacyPage() {
 
       <h2 style={h2}>10. 개인정보 보호책임자</h2>
       <ul style={ul}>
-        {/* TODO: 개인정보 보호책임자 성명 기재 */}
         <li style={li}>직책: 운영자</li>
-        <li style={li}>성명: </li>
+        <li style={li}>성명: 이지</li>
         <li style={li}>이메일: byoneidea@gmail.com</li>
       </ul>
 
@@ -421,9 +420,8 @@ export default function PrivacyPage() {
 
       <h2 style={h2}>10. Privacy Officer</h2>
       <ul style={ul}>
-        {/* TODO: Fill privacy officer full name */}
         <li style={li}>Title: Operator</li>
-        <li style={li}>Name: </li>
+        <li style={li}>Name: 이지</li>
         <li style={li}>Email: byoneidea@gmail.com</li>
       </ul>
 

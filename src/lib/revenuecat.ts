@@ -4,7 +4,9 @@ export const REVENUECAT_API_KEY = 'appl_qfIBYsFFaQbkXSDGaBrkBQKBJLA'
 
 export async function initRevenueCat(userId?: string) {
   try {
-    await Purchases.setLogLevel({ level: LOG_LEVEL.DEBUG })
+    await Purchases.setLogLevel({
+      level: process.env.NODE_ENV === 'development' ? LOG_LEVEL.DEBUG : LOG_LEVEL.WARN,
+    })
     await Purchases.configure({
       apiKey: REVENUECAT_API_KEY,
       appUserID: userId,
