@@ -4,6 +4,7 @@ import { ThemeProvider } from '@/components/providers/ThemeProvider'
 import TimeTracker from '@/components/providers/TimeTracker'
 import NativeAuthListener from '@/components/NativeAuthListener'
 import KeyboardController from '@/components/KeyboardController'
+import StudyReminderBootstrap from '@/components/StudyReminderBootstrap'
 import { TranslationProvider } from '@/lib/i18n'
 
 import './globals.css'
@@ -50,6 +51,7 @@ export default function RootLayout({
           <TranslationProvider>
             <TimeTracker />
             <NativeAuthListener />
+            <StudyReminderBootstrap />
             <KeyboardController />
             {children}
           </TranslationProvider>

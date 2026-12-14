@@ -24,6 +24,12 @@ import { glassInputStyle } from '@/lib/glassModalStyles'
 import { flatCardStyle } from '@/lib/cardStyles'
 import { shallowEqual } from '@/lib/shallowEqual'
 import { clearAllTabCache, getTabCache, invalidateTabCache, setTabCache, tabCacheKey } from '@/lib/tabCache'
+import {
+  disableReminder,
+  enableReminder,
+  isStudyReminderSupported,
+  openNotificationSettings,
+} from '@/lib/studyReminder'
 
 type ProfileTabCache = {
   user: any
@@ -57,7 +63,13 @@ export default function ProfilePage() {
   const [dailyGoal, setDailyGoal] = useState<number | null>(null)
   const [notificationTime, setNotificationTime] = useState('09:00')
   const [notificationEnabled, setNotificationEnabled] = useState(false)
+  const [reminderSupported, setReminderSupported] = useState(true)
+  const [showNotifDenied, setShowNotifDenied] = useState(false)
   const [nickname, setNickname] = useState('')
+
+  useEffect(() => {
+    void isStudyReminderSupported().then(setReminderSupported)
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -218,6 +230,7 @@ export default function ProfilePage() {
   const handleLogout = async () => {
     try {
       const supabase = createClient()
+      await disableReminder()
       clearAllTabCache()
       await supabase.auth.signOut()
       router.push('/onboarding')
@@ -411,7 +424,14 @@ export default function ProfilePage() {
           </div>
           <div style={menuRowStyle()} onClick={() => setShowNotifSheet(true)}>
             <span style={{ fontSize: '15px', fontWeight: 500, color: 'var(--color-text-primary)' }}>{t.profile.notifications}</span>
-            <ChevronRight size={16} color="var(--color-text-tertiary)" />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              {!reminderSupported && (
+                <span style={{ fontSize: '12px', color: 'var(--color-text-tertiary)' }}>
+                  {lang === 'en' ? 'App only' : '앱 전용'}
+                </span>
+              )}
+              <ChevronRight size={16} color="var(--color-text-tertiary)" />
+            </div>
           </div>
           <div style={menuRowStyle()} onClick={() => setShowThemeSheet(true)}>
             <span style={{ fontSize: '15px', fontWeight: 500, color: 'var(--color-text-primary)' }}>{t.profile.theme}</span>
@@ -647,6 +667,12 @@ export default function ProfilePage() {
             />
           }
         >
+          {!reminderSupported ? (
+            <p style={{ fontSize: '14px', color: 'var(--color-text-secondary)', margin: 0, textAlign: 'center', lineHeight: 1.5 }}>
+              {lang === 'en' ? 'Available in the app only' : '앱에서만 사용할 수 있어요'}
+            </p>
+          ) : (
+          <>
           <div style={{
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             height: '56px', padding: '0 14px',
@@ -658,9 +684,24 @@ export default function ProfilePage() {
               <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', margin: 0 }}>{t.profile.dailyReminderDesc}</p>
             </div>
             <div onClick={() => {
-              const next = !notificationEnabled
-              setNotificationEnabled(next)
-              localStorage.setItem('notification_enabled', String(next))
+              void (async () => {
+                const next = !notificationEnabled
+                if (!next) {
+                  setNotificationEnabled(false)
+                  localStorage.setItem('notification_enabled', 'false')
+                  await disableReminder()
+                  return
+                }
+                const ok = await enableReminder(notificationTime)
+                if (!ok) {
+                  setNotificationEnabled(false)
+                  localStorage.setItem('notification_enabled', 'false')
+                  setShowNotifDenied(true)
+                  return
+                }
+                setNotificationEnabled(true)
+                localStorage.setItem('notification_enabled', 'true')
+              })()
             }}
               className={notificationEnabled ? 'toggle-on' : undefined}
               style={{ width: '44px', height: '26px', borderRadius: '20px', background: notificationEnabled ? undefined : 'var(--color-track)', position: 'relative', cursor: 'pointer', transition: 'background 0.2s', flexShrink: 0 }}>
@@ -675,14 +716,34 @@ export default function ProfilePage() {
                 type="time"
                 value={notificationTime}
                 onChange={e => {
-                  setNotificationTime(e.target.value)
-                  localStorage.setItem('notification_time', e.target.value)
+                  const nextTime = e.target.value
+                  setNotificationTime(nextTime)
+                  localStorage.setItem('notification_time', nextTime)
+                  void enableReminder(nextTime)
                 }}
                 style={{ ...glassInputStyle(isDark), fontWeight: 700 }}
               />
             </div>
           )}
+          </>
+          )}
         </CenterModal>
+      )}
+
+      {showNotifDenied && (
+        <AlertModal
+          title={lang === 'en' ? 'Notifications are off' : '알림이 꺼져 있어요'}
+          description={lang === 'en'
+            ? 'Please allow notifications in Settings > Memori > Notifications'
+            : '설정 > Memori > 알림에서 허용해 주세요'}
+          confirmText={lang === 'en' ? 'Open Settings' : '설정 열기'}
+          cancelText={t.common.cancel}
+          onConfirm={() => {
+            setShowNotifDenied(false)
+            void openNotificationSettings()
+          }}
+          onCancel={() => setShowNotifDenied(false)}
+        />
       )}
 
       {/* 계정 탈퇴 바텀시트 */}
@@ -714,6 +775,7 @@ export default function ProfilePage() {
                 await showAlert(t.alert.deleteAccountFailed)
                 return
               }
+              await disableReminder()
               clearAppLocalStorage()
               clearAllTabCache()
               await supabase.auth.signOut()
