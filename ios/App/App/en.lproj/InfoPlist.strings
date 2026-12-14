@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "Used to photograph paper or books with words to extract vocabulary, and to take a profile photo.";
+"NSPhotoLibraryUsageDescription" = "Used to extract words from photos in your library, or to set a profile photo.";
