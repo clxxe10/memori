@@ -15,7 +15,7 @@ import { useBreakpoint } from '@/hooks/useBreakpoint'
 import AlertModal from '@/components/AlertModal'
 import DailyGoalModal from '@/components/DailyGoalModal'
 import { showAlert } from '@/components/ui/AlertHost'
-import { clearAppLocalStorage } from '@/lib/clearAppStorage'
+import { clearAccountLocalStorage, clearAppLocalStorage } from '@/lib/clearAppStorage'
 import CenterModal, { ModalFooterButtons, ModalOptionList, ModalOptionRow } from '@/components/ui/CenterModal'
 import { showToast } from '@/components/ui/Toast'
 import { useIsDark } from '@/hooks/useIsDark'
@@ -66,6 +66,7 @@ export default function ProfilePage() {
   const [reminderSupported, setReminderSupported] = useState(true)
   const [showNotifDenied, setShowNotifDenied] = useState(false)
   const [nickname, setNickname] = useState('')
+  const [avatarFailed, setAvatarFailed] = useState(false)
 
   useEffect(() => {
     void isStudyReminderSupported().then(setReminderSupported)
@@ -93,6 +94,7 @@ export default function ProfilePage() {
       if (!force && lastPayload) {
         const same =
           lastPayload.user?.id === data.user?.id &&
+          lastPayload.user?.user_metadata?.avatar_url === data.user?.user_metadata?.avatar_url &&
           lastPayload.nickname === data.nickname &&
           lastPayload.dailyGoal === data.dailyGoal &&
           shallowEqual(lastPayload.stats, data.stats)
@@ -102,6 +104,7 @@ export default function ProfilePage() {
         }
       }
       lastPayload = data
+      setAvatarFailed(false)
       setUser(data.user)
       setStats(data.stats)
       setNickname(data.nickname)
@@ -231,6 +234,8 @@ export default function ProfilePage() {
     try {
       const supabase = createClient()
       await disableReminder()
+      clearAccountLocalStorage()
+      refreshMyColor()
       clearAllTabCache()
       await supabase.auth.signOut()
       router.push('/onboarding')
@@ -326,8 +331,18 @@ export default function ProfilePage() {
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: '24px', fontWeight: 800, color: 'var(--color-my-contrast)',
               flexShrink: 0,
+              overflow: 'hidden',
             }}>
-              {nickname.charAt(0).toUpperCase()}
+              {user?.user_metadata?.avatar_url && !avatarFailed ? (
+                <img
+                  src={user.user_metadata.avatar_url}
+                  alt="avatar"
+                  onError={() => setAvatarFailed(true)}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
+                />
+              ) : (
+                nickname.charAt(0).toUpperCase()
+              )}
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--color-my-contrast)', letterSpacing: '-0.3px' }}>
